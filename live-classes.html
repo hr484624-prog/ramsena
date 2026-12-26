@@ -173,24 +173,7 @@ function tickInfo(){
   <button class="pri" style="margin-top:14px" onclick="closeModal()">OK</button>`);
 }
 
-/* ---------- follow Sir ---------- */
-async function loadFol(){
-  const {data}=await sb.from('Follows').select('following_id').eq('follower_id',user.id);
-  fol.clear();(data||[]).forEach(r=>fol.add(r.following_id));
-}
-const folBtn=id=>id===user.id?'':`<button class="fb ${fol.has(id)?'on':''}" onclick="event.stopPropagation();toggleFol('${id}')">${fol.has(id)?'✓ Following':'➕ Follow'}</button>`;
-function refreshFol(){
-  renderList();
-  const e=$('rfol');if(e&&batch)e.innerHTML=folBtn(batch.owner_id);
-}
-async function toggleFol(id){
-  const had=fol.has(id);
-  had?fol.delete(id):fol.add(id);refreshFol();
-  const r=had?await sb.from('Follows').delete().eq('follower_id',user.id).eq('following_id',id)
-             :await sb.from('Follows').insert({follower_id:user.id,following_id:id});
-  if(r.error){had?fol.add(id):fol.delete(id);refreshFol();toast('Follow error: '+r.error.message);return}
-  await loadVer([id]);refreshFol();
-}
+const folBtn=()=>'';
 
 /* ---------- batch card ---------- */
 function card(b,m){
@@ -282,39 +265,6 @@ async function delBatch(id){
   await sb.from('gs_batches').delete().eq('id',id);closeModal();showSir();
 }
 
-/* ---------- STUDENT: all batches ---------- */
-async function showStudent(){
-  title('👨‍🎓 Batches');
-  sTab='all';q='';
-  $('view').innerHTML=`<button class="pri" onclick="location.href='discover-space.html'">🧭 Discover Space</button>
-  <input class="inp" id="sq" placeholder="🔍 Batch / Subject / Sir शोधा" oninput="q=this.value;renderList()">
-  <div class="chips"><button class="sec on" id="t_all" onclick="setST('all')">सर्व</button><button class="sec" id="t_live" onclick="setST('live')">🔴 Live</button><button class="sec" id="t_saved" onclick="setST('saved')">⭐ Saved</button></div>
-  <div id="bl"></div>`;
-  await loadAll();
-  clearInterval(poll);poll=setInterval(loadAll,8000);
-}
-async function loadAll(){
-  const [a,s]=await Promise.all([sb.from('gs_batches').select('*'),sb.from('gs_saved').select('batch_id').eq('user_id',user.id)]);
-  C={};(a.data||[]).forEach(b=>C[b.id]=b);
-  saved=new Set((s.data||[]).map(r=>r.batch_id));
-  await Promise.all([loadVer(Object.values(C).map(b=>b.owner_id)),loadFol()]);
-  renderList();
-}
-function setST(t){sTab=t;['all','live','saved'].forEach(x=>$('t_'+x).classList.toggle('on',x===t));renderList()}
-function renderList(){
-  if(!$('bl'))return;
-  const k=q.toLowerCase();
-  const a=Object.values(C).filter(b=>(sTab==='all'||(sTab==='live'&&b.is_live)||(sTab==='saved'&&saved.has(b.id)))
-    &&(!k||[b.name,b.subject,b.owner_name].join(' ').toLowerCase().includes(k)))
-    .sort((x,y)=>(y.is_live?1:0)-(x.is_live?1:0));
-  $('bl').innerHTML=a.map(b=>card(b,false)).join('')||'<div class="empty">Batch सापडली नाही.</div>';
-}
-async function toggleSave(id){
-  if(saved.has(id)){saved.delete(id);await sb.from('gs_saved').delete().eq('user_id',user.id).eq('batch_id',id)}
-  else{saved.add(id);await sb.from('gs_saved').insert({user_id:user.id,batch_id:id})}
-  renderList();
-}
-
 /* ---------- ROOM ---------- */
 async function openRoom(id){
   clearInterval(poll);
@@ -345,7 +295,7 @@ async function openRoom(id){
     .on('postgres_changes',{event:'DELETE',schema:'public',table:'gs_messages'},p=>{msgs=msgs.filter(m=>m.id!==p.old.id);rMsgs()})
     .subscribe();
   setTab('chat');
-  mine?initSir():initStudent();
+  initSir();
 }
 function setTab(t){
   tab=t;
@@ -837,75 +787,17 @@ function queueUpload(blob,part,h){
   }).catch(e=>console.error(e));
 }
 
-/* ---------- STUDENT side ---------- */
-function initStudent(){
-  if(blocked.has(user.id)){toast('🚫 Sir ने तुम्हाला block केले आहे')}
-  peer=new Peer({debug:1});
-  peer.on('open',()=>{connect();retry=setInterval(connect,6000)});
-  peer.on('call',call=>{
-    call.answer();
-    call.on('stream',st=>{
-      const v=$('vid');v.srcObject=st;v.muted=false;
-      $('ph').classList.add('hidden');$('lv').classList.remove('hidden');
-      v.play().catch(()=>{v.muted=true;v.play();$('snd').classList.remove('hidden')});
-    });
-    call.on('close',noLive);
-  });
-  peer.on('error',e=>{if(e.type==='peer-unavailable')sc=null;else console.error(e)});
-}
-function connect(){
-  if(!peer||!peer.open||sc||blocked.has(user.id))return;
-  sc=peer.connect(sirId,{reliable:true});
-  sc.on('open',()=>sc.send({t:'hi',name:myName,uid:user.id}));
-  sc.on('data',d=>{
-    if(!d||typeof d!=='object')return;
-    if(d.t==='live'){if(d.v)location.href='player.html?b='+batch.id;else noLive()}
-    if(d.t==='end'){noLive();toast('Sir ने Live Class संपवली')}
-    if(d.t==='blocked'){toast('🚫 Sir ने तुम्हाला block केले आहे');blocked.set(user.id,myName);leaveRoom()}
-    if(d.t==='allow')startTalk();
-    if(d.t==='revoke')stopTalk();
-  });
-  sc.on('close',()=>{sc=null;noLive()});
-}
-async function markAttend(h){
-  const r=await sb.from('gs_class_attendance').upsert(
-    {history_id:h,user_id:user.id,user_name:myName,owner_id:batch.owner_id},
-    {onConflict:'history_id,user_id',ignoreDuplicates:true});
-  if(r.error)console.error('attendance',r.error.message);
-}
-function noLive(){
-  const v=$('vid');if(!v)return;v.srcObject=null;
-  $('ph').classList.remove('hidden');$('lv').classList.add('hidden');
-}
-let handUp=false;
-function hand(){
-  if(!sc||!sc.open){toast('⚠️ Sir शी connection नाही');return}
-  handUp=!handUp;sc.send({t:'hand',v:handUp});
-  $('hb').textContent=handUp?'✋ Hand खाली करा':'✋ Hand Raise';
-}
-async function startTalk(){
-  try{
-    gs=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});
-    gcall=peer.call(sirId,gs);$('mb').classList.remove('hidden');toast('🎤 Sir ने तुम्हाला बोलायला allow केले');
-  }catch(e){toast('Camera आणि Mic permission द्या')}
-}
-function stopTalk(){
-  if(gs){gs.getTracks().forEach(t=>t.stop());gs=null}
-  try{if(gcall)gcall.close()}catch(e){}
-  gcall=null;const m=$('mb');if(m)m.classList.add('hidden');
-}
-
 /* ---------- leave ---------- */
 async function leaveRoom(){
   if(mine&&live){if(!confirm('Class सुरू आहे. End करून बाहेर पडायचे?'))return;await endLive()}
-  stopTalk();clearInterval(retry);clearInterval(tmr);
+  clearInterval(tmr);
   if(sc){try{sc.close()}catch(e){}sc=null}
   if(peer){try{peer.destroy()}catch(e){}peer=null}
   if(ch){sb.removeChannel(ch);ch=null}
   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
   const r=$('room');if(r)r.remove();
-  handUp=false;pol=null;
-  mine?showSir():showStudent();
+  pol=null;
+  showSir();
 }
 window.addEventListener('beforeunload',e=>{if(saving){e.preventDefault();e.returnValue=''}if(mine&&live){sb.from('gs_batches').update({is_live:false}).eq('id',batch.id);if(hid)sb.from('gs_class_history').update({ended_at:new Date().toISOString()}).eq('id',hid)}});
 
