@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nexora · विषय</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
+<style>
+  :root {
+    --paper: #FDFEFF; --rule: #D5E4F0; --ink: #1F2D4D;
+    --marigold: #F5B233; --teal: #1F7A6F; --coral: #EF6A4C; --violet: #7B6FD6;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink);
+    background: repeating-linear-gradient(to bottom, var(--paper) 0 31px, var(--rule) 31px 32px);
+    font-family: "Noto Sans Devanagari", "Nirmala UI", Mangal, sans-serif; line-height: 1.6;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 24px) 16px 40px; }
+  h1 { font: 800 2rem/1.2 "Baloo 2", "Noto Sans Devanagari", sans-serif; margin: 0 0 16px; }
+  .topic {
+    position: relative; display: block; width: 100%; min-height: 64px; margin: 0 0 12px;
+    padding: 10px 16px 10px 24px; background: #fff; color: var(--ink);
+    border: 2px solid var(--ink); border-radius: 14px; text-align: left; cursor: pointer;
+    font: 700 1.35rem "Baloo 2", "Noto Sans Devanagari", sans-serif;
+  }
+  .topic::before {
+    content: ""; position: absolute; left: -2px; top: -2px; bottom: -2px;
+    width: 12px; border-radius: 14px 0 0 14px; background: var(--c);
+  }
+  .topic:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
+  .player { margin: 0 0 20px; background: var(--ink); color: #fff; border-radius: 14px; overflow: hidden; }
+  .player-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; font-weight: 600; }
+  .player-bar button {
+    font: 600 1rem "Noto Sans Devanagari", sans-serif; color: var(--ink);
+    background: var(--marigold); border: 0; border-radius: 10px; padding: 8px 14px; min-height: 40px; cursor: pointer;
+  }
+  video { display: block; width: 100%; max-height: 60vh; background: #000; }
+  .note { margin: 0; padding: 28px 16px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>विषय निवडा</h1>
+  <section class="player" id="player" hidden>
+    <div class="player-bar"><span id="title"></span><button id="close">बंद करा</button></div>
+    <video id="video" controls playsinline preload="metadata"></video>
+    <p class="note" id="note" hidden></p>
+  </section>
+  <div id="list"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="data/js/topics-config.js"></script>
+<script>
+  const sb = supabase.createClient(GS.SUPABASE_URL, GS.SUPABASE_KEY);
+  const COLORS = ["var(--marigold)", "var(--teal)", "var(--coral)", "var(--violet)"];
+  const player = document.getElementById("player");
+  const video = document.getElementById("video");
+  const title = document.getElementById("title");
+  const note = document.getElementById("note");
+  let videos = {}, failed = false;
+
+  // Video list ek vela load hote; topic tap kelyavar tichi vaat pahto.
+  const ready = sb.from(GS.TABLE).select("topic_id, video_url").then(({ data, error }) => {
+    if (error) throw error;
+    videos = Object.fromEntries(data.map(r => [r.topic_id, r.video_url]));
+  }).catch(() => { failed = true; });
+
+  function showTopic(t) {
+    const url = videos[t.id];
+    title.textContent = t.name;
+    video.hidden = !url;
+    note.hidden = !!url;
+    note.textContent = failed
+      ? "व्हिडिओ लोड होऊ शकला नाही. इंटरनेट तपासा आणि पेज पुन्हा उघडा."
+      : "या विषयाचा व्हिडिओ अजून आलेला नाही.";
+    if (url) { video.src = url; video.play().catch(() => {}); }
+    else { video.pause(); video.removeAttribute("src"); video.load(); }
+    player.hidden = false;
+    player.scrollIntoView({
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      block: "start"
+    });
+  }
+
+  document.getElementById("close").onclick = () => {
+    video.pause(); video.removeAttribute("src"); video.load(); player.hidden = true;
+  };
+
+  const list = document.getElementById("list");
+  GS.TOPICS.forEach((t, i) => {
+    const b = document.createElement("button");
+    b.className = "topic";
+    b.style.setProperty("--c", COLORS[i % COLORS.length]);
+    b.textContent = t.name;
+    b.onclick = async () => { await ready; showTopic(t); };
+    list.appendChild(b);
+  });
+</script>
+</body>
+</html>
