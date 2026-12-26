@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GyanSetu Meeting</title>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{--bg:#10233a;--card:#1b3452;--ink:#f4f8ff;--mute:#a9bdd6;--sun:#ffc94a;--red:#e5484d}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+html,body{height:100%;background:var(--bg);color:var(--ink)}
+button,input{font:inherit;font-size:16px;border:0;border-radius:12px;padding:11px 14px}
+button{background:var(--card);color:var(--ink);cursor:pointer}
+button.off{background:var(--red)}button.on,.main{background:var(--sun);color:#10233a;font-weight:700}
+.hide{display:none!important}
+#join{max-width:420px;margin:auto;padding:12vh 18px;display:grid;gap:12px}
+#join p{color:var(--mute)}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;gap:8px;align-items:center;padding:8px}header b{flex:1}
+#grid{flex:1;min-height:0;overflow:auto;display:grid;gap:8px;padding:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));grid-auto-rows:minmax(160px,1fr)}
+.tile{position:relative;background:#000;border-radius:16px;overflow:hidden}
+.tile.pin{grid-column:1/-1;grid-row:span 2;order:-1;border:3px solid var(--sun)}
+.tile video{width:100%;height:100%;object-fit:contain}
+.tile span{position:absolute;left:8px;bottom:8px;background:#000a;padding:3px 8px;border-radius:8px;font-size:13px}
+#bar{display:flex;gap:8px;overflow-x:auto;padding:8px;flex:none}#bar button{flex:none}
+#panel,#board{position:fixed;left:0;right:0;bottom:0;height:65%;background:var(--card);border-radius:20px 20px 0 0;padding:10px;display:flex;flex-direction:column;gap:8px;z-index:5}
+#list{flex:1;overflow:auto;line-height:1.8;word-break:break-word}
+.row{display:flex;gap:8px}.row input{flex:1;min-width:0}
+canvas{flex:1;min-height:0;width:100%;background:#fff;border-radius:12px;touch-action:none}
+#toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:var(--sun);color:#10233a;padding:8px 16px;border-radius:20px;z-index:9;text-align:center}
+</style>
+</head>
+<body>
+<div id="toast" class="hide"></div>
+<div id="join">
+  <h1>GyanSetu Meeting</h1>
+  <p>नाव आणि Room code टाका. तोच code असलेले सगळे एका meeting मध्ये येतील.</p>
+  <input id="nm" maxlength="30" placeholder="तुमचं नाव">
+  <input id="rm" maxlength="20" placeholder="Room code (उदा. class10)">
+  <button class="main" id="go" onclick="join()">Meeting मध्ये या</button>
+</div>
+
+<div id="app" class="hide">
+  <header><b id="ttl"></b><span id="time">00:00</span><button onclick="invite()">🔗 Invite</button></header>
+  <div id="grid"></div>
+  <div id="bar">
+    <button id="mic" onclick="toggle('audio',this)">🎤 Mic</button>
+    <button id="cam" onclick="toggle('video',this)">📷 Cam</button>
+    <button onclick="flip()">🔄 Flip</button>
+    <button id="scr" onclick="share()">🖥 Screen</button>
+    <button id="hnd" onclick="hand()">✋ Hand</button>
+    <button onclick="react('👍')">👍</button><button onclick="react('👏')">👏</button><button onclick="react('❤️')">❤️</button>
+    <button onclick="openPanel()">💬 Chat</button>
+    <button onclick="people()">👥 Members</button>
+    <button onclick="openBoard()">📝 Board</button>
+    <button id="all" class="hide" onclick="send({t:'mute'});toast('सगळ्यांना mute केलं')">🔇 Mute all</button>
+    <button class="off" onclick="location.reload()">बाहेर पडा</button>
+  </div>
+</div>
+
+<div id="panel" class="hide">
+  <div class="row"><b style="flex:1" id="ptl"></b><button onclick="$('panel').classList.add('hide')">✕</button></div>
+  <div id="list"></div>
+  <div class="row" id="msgrow"><input id="msg" maxlength="300" placeholder="Message लिहा" onkeydown="if(event.key==='Enter')chat()"><button class="main" onclick="chat()">पाठवा</button></div>
+</div>
+<div id="board" class="hide">
+  <div class="row"><b style="flex:1">Whiteboard</b><button onclick="send({t:'clear'});clearB()">पुसा</button><button onclick="$('board').classList.add('hide')">✕</button></div>
+  <canvas id="cv" width="800" height="1000"></canvas>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let peer,host=false,name,room,stream,video,screenTrack,facing='user',handUp=false,mode='chat';
+const conns=new Map(),calls=new Map(),names=new Map(),hands=new Set(),chats=[],strokes=[];
+$('nm').value=localStorage.getItem('gyansetu_username')||'';
+$('rm').value=new URLSearchParams(location.search).get('room')||'';
+let tt;function toast(t){$('toast').textContent=t;$('toast').classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.add('hide'),2500)}
+
+async function join(){
+  name=$('nm').value.trim();room=$('rm').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(!name||!room)return toast('नाव आणि Room code (English/अंक) टाका');
+  if(!window.Peer)return toast('Internet तपासा आणि page reload करा');
+  $('go').disabled=true;
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:640}},audio:{echoCancellation:true,noiseSuppression:true}})}
+  catch(e){$('go').disabled=false;return toast('Camera आणि Mic permission द्या')}
+  video=stream.getVideoTracks()[0];
+  start('gsm-'+room);
+}
+function start(id){
+  peer=id?new Peer(id):new Peer();
+  peer.on('open',()=>{
+    host=!!id;enter();
+    if(!host)setup(peer.connect('gsm-'+room,{reliable:true,metadata:{name}}));
+  });
+  peer.on('connection',setup);
+  peer.on('call',c=>{c.answer(out());watch(c,c.metadata.name)});
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'){peer.destroy();start()}
+    else toast('Connection अडचण: '+e.type);
+  });
+}
+function enter(){
+  $('join').classList.add('hide');$('app').classList.remove('hide');
+  $('ttl').textContent='Room: '+room;$('all').classList.toggle('hide',!host);
+  tile('me',name+' (तुम्ही)',stream,true);
+  let s=0;setInterval(()=>{s++;$('time').textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000);
+}
+const out=()=>new MediaStream([...stream.getAudioTracks(),screenTrack||video]);
+function watch(c,n){
+  calls.set(c.peer,c);names.set(c.peer,n);
+  c.on('stream',s=>tile(c.peer,n,s));
+  c.on('close',()=>drop(c.peer));
+}
+function setup(c){
+  c.on('open',()=>{
+    conns.set(c.peer,c);
+    if(!host)return;
+    const n=String(c.metadata.name).slice(0,30);
+    const list=[{id:peer.id,name},...[...conns.keys()].filter(i=>i!==c.peer).map(i=>({id:i,name:names.get(i)}))];
+    names.set(c.peer,n);
+    c.send({t:'peers',list,strokes});toast(n+' आले');
+  });
+  c.on('data',d=>{
+    if(host){
+      if(d.t==='mute'||d.t==='peers'||d.t==='left')return;
+      d.id=c.peer;d.from=names.get(c.peer);
+      conns.forEach((o,i)=>{if(i!==c.peer)o.send(d)});
+    }
+    receive(d);
+  });
+  c.on('close',()=>{
+    conns.delete(c.peer);
+    if(host){drop(c.peer);send({t:'left',who:c.peer})}
+    else toast('Host गेले. Chat बंद झाला, पुन्हा join करा.');
+  });
+}
+function receive(d){
+  if(d.t==='peers'){d.list.forEach(p=>watch(peer.call(p.id,out(),{metadata:{name}}),p.name));d.strokes.forEach(line)}
+  if(d.t==='chat'){chats.push(d.from+': '+d.text);toast('💬 '+d.from);if(mode==='chat')render()}
+  if(d.t==='hand'){d.up?hands.add(d.id):hands.delete(d.id);if(d.up)toast('✋ '+d.from);if(mode==='people')render()}
+  if(d.t==='react')toast(d.emoji+' '+d.from);
+  if(d.t==='draw')line(d.s);
+  if(d.t==='clear')clearB();
+  if(d.t==='left')drop(d.who);
+  if(d.t==='mute'){const a=stream.getAudioTracks()[0];a.enabled=false;mark($('mic'),false);toast('Host ने mute केलं')}
+}
+function send(d){d.id=peer.id;d.from=name;conns.forEach(c=>c.open&&c.send(d))}
+
+function tile(id,label,s,me){
+  let t=$('t-'+id);
+  if(!t){
+    t=document.createElement('div');t.id='t-'+id;t.className='tile';
+    t.innerHTML='<video autoplay playsinline></video><span></span>';
+    t.onclick=()=>t.classList.toggle('pin');
+    $('grid').appendChild(t);
+  }
+  t.querySelector('span').textContent=label;
+  const v=t.querySelector('video');v.muted=!!me;v.srcObject=s;v.play().catch(()=>toast('आवाजासाठी screen वर tap करा'));
+}
+document.addEventListener('click',()=>document.querySelectorAll('video').forEach(v=>v.play().catch(()=>{})));
+function drop(id){calls.delete(id);names.delete(id);hands.delete(id);const t=$('t-'+id);if(t)t.remove()}
+
+function mark(b,on){b.classList.toggle('off',!on)}
+function toggle(kind,b){
+  const t=kind==='audio'?stream.getAudioTracks()[0]:video;
+  t.enabled=!t.enabled;mark(b,t.enabled);
+}
+function swap(t){
+  calls.forEach(c=>{const s=c.peerConnection.getSenders().find(x=>x.track&&x.track.kind==='video');if(s)s.replaceTrack(t)});
+  tile('me',name+' (तुम्ही)',new MediaStream([t]),true);
+}
+async function flip(){
+  if(screenTrack)return toast('आधी Screen share बंद करा');
+  const on=video.enabled;video.stop();
+  facing=facing==='user'?'environment':'user';
+  try{video=(await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}})).getVideoTracks()[0]}
+  catch(e){facing='user';video=(await navigator.mediaDevices.getUserMedia({video:true})).getVideoTracks()[0]}
+  video.enabled=on;stream.removeTrack(stream.getVideoTracks()[0]);stream.addTrack(video);swap(video);
+}
+function stopShare(){if(!screenTrack)return;screenTrack.stop();screenTrack=null;$('scr').classList.remove('on');swap(video)}
+async function share(){
+  if(screenTrack)return stopShare();
+  if(!navigator.mediaDevices.getDisplayMedia)return toast('या phone वर Screen share चालत नाही. Computer वापरा.');
+  try{screenTrack=(await navigator.mediaDevices.getDisplayMedia({video:true})).getVideoTracks()[0]}catch(e){return}
+  screenTrack.onended=stopShare;$('scr').classList.add('on');swap(screenTrack);
+}
+function hand(){handUp=!handUp;$('hnd').classList.toggle('on',handUp);handUp?hands.add(peer.id):hands.delete(peer.id);send({t:'hand',up:handUp});if(mode==='people')render()}
+function react(e){send({t:'react',emoji:e});toast(e+' तुम्ही')}
+function chat(){const text=$('msg').value.trim();if(!text)return;send({t:'chat',text});chats.push('तुम्ही: '+text);$('msg').value='';render()}
+function render(){
+  $('ptl').textContent=mode==='chat'?'Chat':'Members';
+  $('msgrow').classList.toggle('hide',mode!=='chat');
+  const rows=mode==='chat'?chats:[['me',name+' (तुम्ही)'],...names].map(([i,n])=>n+(hands.has(i==='me'?peer.id:i)?' ✋':''));
+  $('list').replaceChildren(...rows.map(r=>Object.assign(document.createElement('div'),{textContent:r})));
+  $('list').scrollTop=$('list').scrollHeight;
+}
+function openPanel(){mode='chat';$('panel').classList.remove('hide');render()}
+function people(){mode='people';$('panel').classList.remove('hide');render()}
+async function invite(){
+  const url=location.href.split('?')[0]+'?room='+room;
+  try{if(navigator.share)await navigator.share({title:'GyanSetu Meeting',url});else{await navigator.clipboard.writeText(url);toast('Link copy झाली')}}catch(e){}
+}
+
+const cv=$('cv'),g=cv.getContext('2d');let last=null;
+function line(s){strokes.push(s);g.lineWidth=5;g.lineCap='round';g.strokeStyle='#10233a';g.beginPath();g.moveTo(s[0],s[1]);g.lineTo(s[2],s[3]);g.stroke()}
+function clearB(){strokes.length=0;g.clearRect(0,0,cv.width,cv.height)}
+function openBoard(){$('board').classList.remove('hide')}
+const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);last=pos(e)};
+cv.onpointermove=e=>{if(!last)return;const p=pos(e),s=[...last,...p];line(s);send({t:'draw',s});last=p};
+cv.onpointerup=cv.onpointercancel=()=>last=null;
+</script>
+</body>
+</html>
