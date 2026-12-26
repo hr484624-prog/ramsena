@@ -398,11 +398,16 @@ async function buildQuestion(question){
   const site = typeof AI_SITE_DATA !== "undefined" ? JSON.stringify(AI_SITE_DATA) : "";
   const home = await getHomeText();
   const colleges = await getCollegeText(question);
+  const past = chatMessages.slice(0,-1).slice(-100).map(function(m,i,all){
+    const limit = i >= all.length - 6 ? 800 : 300;  // जुने messages लहान करून
+    return (m.role === "user" ? "USER: " : "AI: ") + (m.content || "(image)").slice(0,limit);
+  }).join("\n");
   return "तू या website चा AI सहाय्यक आहेस. Website, home page किंवा college बद्दल विचारलं तर " +
     "खालील माहितीवरून उत्तर दे. माहिती नसेल तर तसं सांग, अंदाज लावू नकोस. " +
     "इतर प्रश्नांची नेहमीप्रमाणे उत्तरं दे.\n\nWEBSITE DATA:\n" + site +
     "\n\nHOME PAGE:\n" + home +
     (colleges ? "\n\nCOLLEGE DATA:\n" + colleges : "") +
+    (past ? "\n\nआधीचं संभाषण (हे लक्षात ठेवून उत्तर दे):\n" + past : "") +
     "\n\nUSER चा प्रश्न:\n" + (question || "ही image समजावून सांग");
 }
 
