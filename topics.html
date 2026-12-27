@@ -1,102 +1,451 @@
 <!DOCTYPE html>
-<html lang="mr">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nexora · विषय</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Nexora – नन्हे खोजकर्ता</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --paper: #FDFEFF; --rule: #D5E4F0; --ink: #1F2D4D;
-    --marigold: #F5B233; --teal: #1F7A6F; --coral: #EF6A4C; --violet: #7B6FD6;
-  }
-  * { box-sizing: border-box; }
-  [hidden] { display: none !important; }
-  body {
-    margin: 0; min-height: 100vh; color: var(--ink);
-    background: repeating-linear-gradient(to bottom, var(--paper) 0 31px, var(--rule) 31px 32px);
-    font-family: "Noto Sans Devanagari", "Nirmala UI", Mangal, sans-serif; line-height: 1.6;
-  }
-  .wrap { max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 24px) 16px 40px; }
-  h1 { font: 800 2rem/1.2 "Baloo 2", "Noto Sans Devanagari", sans-serif; margin: 0 0 16px; }
-  .topic {
-    position: relative; display: block; width: 100%; min-height: 64px; margin: 0 0 12px;
-    padding: 10px 16px 10px 24px; background: #fff; color: var(--ink);
-    border: 2px solid var(--ink); border-radius: 14px; text-align: left; cursor: pointer;
-    font: 700 1.35rem "Baloo 2", "Noto Sans Devanagari", sans-serif;
-  }
-  .topic::before {
-    content: ""; position: absolute; left: -2px; top: -2px; bottom: -2px;
-    width: 12px; border-radius: 14px 0 0 14px; background: var(--c);
-  }
-  .topic:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
-  .player { margin: 0 0 20px; background: var(--ink); color: #fff; border-radius: 14px; overflow: hidden; }
-  .player-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; font-weight: 600; }
-  .player-bar button {
-    font: 600 1rem "Noto Sans Devanagari", sans-serif; color: var(--ink);
-    background: var(--marigold); border: 0; border-radius: 10px; padding: 8px 14px; min-height: 40px; cursor: pointer;
-  }
-  video { display: block; width: 100%; max-height: 60vh; background: #000; }
-  .note { margin: 0; padding: 28px 16px; text-align: center; }
+:root{--ink:#262626;--muted:#8e8e8e;--line:#dbdbdb;--bg:#fafafa;--blue:#0095f6;--done:#25b465;--ring:linear-gradient(45deg,#f6c343,#f0457c 55%,#8b5cf6)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans Devanagari",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+p{margin:0}
+
+.chrome{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.top{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;height:52px;padding:0 6px}
+.icon-btn{width:40px;height:40px;display:grid;place-items:center;border-radius:50%}
+.logo{justify-self:center;font-size:22px;font-weight:700;letter-spacing:-.2px;background:var(--ring);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top-pct{justify-self:end;margin-right:10px;font-size:13px;font-weight:600;color:var(--muted)}
+.stories{position:relative;display:flex;gap:12px;overflow-x:auto;padding:10px 14px 12px;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.story{flex:none;width:68px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.ring{width:60px;height:60px;padding:2.5px;border-radius:50%;background:var(--ring)}
+.ring.complete{background:var(--done)}
+.ring i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;border:2.5px solid #fff;font-style:normal;font-size:24px}
+.lbl{max-width:68px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px}
+.story[aria-current="true"] .lbl{font-weight:700}
+
+.feed{max-width:640px;margin:0 auto;padding:8px 10px 40px}
+.post{scroll-margin-top:165px;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:12px}
+.ph{display:flex;align-items:center;gap:10px;padding:12px}
+.av{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:50%;font-size:17px}
+.pn{font-size:14px;font-weight:600;line-height:1.3}
+.ps{font-size:12px;color:var(--muted)}
+.frame{position:relative;aspect-ratio:16/9;background:#000}
+.frame video{display:block;width:100%;height:100%}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:16px;text-align:center;background:#f2f2f2}
+.empty strong{font-size:16px;font-weight:600}
+.empty p{font-size:13px;color:var(--muted)}
+.play{position:relative;width:56px;height:56px;margin-bottom:6px;border:2px solid var(--ink);border-radius:50%}
+.play::before{content:"";position:absolute;top:50%;left:50%;transform:translate(-40%,-50%);border-left:14px solid var(--ink);border-top:9px solid transparent;border-bottom:9px solid transparent}
+.actions{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 0}
+.act{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.act svg{width:26px;height:26px}
+.c,.k{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.act[aria-pressed="true"]{color:var(--done)}
+.act[aria-pressed="true"] .c{fill:currentColor}
+.act[aria-pressed="true"] .k{stroke:#fff}
+.nav-btns{display:flex;gap:18px}
+.link{font-size:14px;font-weight:600;color:var(--blue)}
+.likes{padding:8px 12px 0;font-size:14px;font-weight:600}
+.cap{padding:4px 12px 0;font-size:14px}
+.viewall{display:block;padding:6px 12px 14px;font-size:13px;color:var(--muted)}
+
+.sec{scroll-margin-top:165px;margin-top:24px}
+.sec-h{display:flex;align-items:center;gap:8px;margin:0 2px 10px;font-size:15px;font-weight:600}
+.sec-h span{font-size:18px}
+.cnt{margin-left:auto;font-size:13px;font-weight:400;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.tile{position:relative;aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:10px;border-radius:4px;color:#fff;text-align:left;overflow:hidden}
+.tile b{font-size:13px;font-weight:600;opacity:.85}
+.tile span{font-size:13px;line-height:1.35;font-weight:500;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tile.done::after{content:"";position:absolute;top:8px;right:8px;width:16px;height:16px;border-radius:50%;background:var(--done);box-shadow:0 0 0 2px #fff}
+.tile.active{outline:3px solid var(--blue);outline-offset:-3px}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 12px 0}
+.chip{padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:13px;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.time{margin-left:auto;font-size:12px;color:var(--muted)}
+.frame:fullscreen{aspect-ratio:auto;width:100%;height:100%;background:#000}
+.notice{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.5)}
+.notice .card{width:100%;max-width:360px;padding:22px;border-radius:14px;background:#fff;text-align:center}
+.notice h3{margin:0 0 8px;font-size:18px}
+.notice p{margin:0 0 16px;font-size:14px;color:var(--muted)}
+.solid{padding:11px 20px;border-radius:10px;background:var(--ink);color:#fff;font-weight:600}
+.solid:disabled{opacity:.4}
+.gate-opts{display:flex;justify-content:center;gap:10px;margin:0 0 14px}
+.gate-opts .chip{padding:10px 18px;font-size:16px}
+body.locked .icon-btn,body.locked .stories,body.locked #sections,body.locked .nav-btns,body.locked .viewall{opacity:.45}
+html.comfort body::after{content:"";position:fixed;inset:0;z-index:40;pointer-events:none;background:#ff9f43;opacity:.14;mix-blend-mode:multiply}
+.footer{padding:24px 0 0;text-align:center;font-size:13px;line-height:1.8;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>विषय निवडा</h1>
-  <section class="player" id="player" hidden>
-    <div class="player-bar"><span id="title"></span><button id="close">बंद करा</button></div>
-    <video id="video" controls playsinline preload="metadata"></video>
-    <p class="note" id="note" hidden></p>
-  </section>
-  <div id="list"></div>
+
+<header class="chrome">
+  <div class="top">
+    <button class="icon-btn" id="backBtn" aria-label="पीछे जाएँ">
+      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="logo">Nexora</div>
+    <span class="top-pct" id="topPct">0%</span>
+  </div>
+  <nav class="stories" id="stories" aria-label="विषय"></nav>
+</header>
+
+<main class="feed">
+  <article class="post" id="player">
+    <header class="ph">
+      <span class="av" id="pAv" aria-hidden="true"></span>
+      <div>
+        <div class="pn" id="pSub"></div>
+        <div class="ps" id="pLesson"></div>
+      </div>
+    </header>
+    <div class="frame" id="frame">
+      <video id="video" controls playsinline preload="metadata"></video>
+      <div class="empty" id="empty">
+        <span class="play" aria-hidden="true"></span>
+        <strong id="emptyTitle">पाठ जल्द ही उपलब्ध होगा</strong>
+        <p id="emptyText">इस पाठ का वीडियो जल्द जोड़ा जाएगा।</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="act" id="doneBtn" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle class="c" cx="12" cy="12" r="10"/><path class="k" d="M7.5 12.5l3 3 6-6.5"/></svg>
+        <span id="doneLbl">पूरा करें</span>
+      </button>
+      <div class="nav-btns">
+        <button class="link" id="prevBtn">पिछला पाठ</button>
+        <button class="link" id="nextBtn">अगला पाठ</button>
+      </div>
+    </div>
+    <div class="tools">
+      <button class="chip" id="fsBtn">पूरी स्क्रीन</button>
+      <button class="chip" id="lockBtn" aria-pressed="false">बच्चों का लॉक</button>
+      <button class="chip" id="comfortBtn" aria-pressed="false">आँखों के लिए आराम</button>
+      <span class="time" id="screenTime"></span>
+    </div>
+    <p class="likes" id="likes"></p>
+    <p class="cap"><b id="capSubject"></b> <span id="capTitle"></span></p>
+    <button class="viewall" id="viewAll">इस विषय के सभी पाठ देखें</button>
+  </article>
+  <div id="sections"></div>
+</main>
+
+<footer class="footer">
+  Nexora © नन्हे खोजकर्ता<br>
+  हर दिन कुछ नया सीखें
+</footer>
+
+<div class="notice" id="notice" hidden>
+  <div class="card">
+    <h3 id="noticeTitle"></h3>
+    <p id="noticeText"></p>
+    <button class="solid" id="noticeBtn"></button>
+  </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="data/js/topics-config.js"></script>
+<div class="notice" id="gate" hidden>
+  <div class="card">
+    <h3>माता-पिता के लिए</h3>
+    <p>लॉक खोलने के लिए सही जवाब चुनें: <strong id="gateQ"></strong></p>
+    <div class="gate-opts" id="gateOpts"></div>
+    <button class="chip" id="gateCancel">रद्द करें</button>
+  </div>
+</div>
+
 <script>
-  const sb = supabase.createClient(GS.SUPABASE_URL, GS.SUPABASE_KEY);
-  const COLORS = ["var(--marigold)", "var(--teal)", "var(--coral)", "var(--violet)"];
-  const player = document.getElementById("player");
-  const video = document.getElementById("video");
-  const title = document.getElementById("title");
-  const note = document.getElementById("note");
-  let videos = {}, failed = false;
+/* Course data. Each lesson is [title, videoUrl]. Put the video URL in the second value when it is ready. */
+const course = [
+  { name: "गणित", icon: "🔢", color: "#173c75", lessons: [
+    ["1 से 10 तक गिनती", ""], ["1 से 20 तक गिनती", ""], ["वस्तुओं को गिनना सीखें", ""],
+    ["बड़ा और छोटा पहचानें", ""], ["गोला, वर्ग और त्रिभुज", ""], ["संख्याएँ और सरल पैटर्न", ""]
+  ]},
+  { name: "अंग्रेज़ी", icon: "🔤", color: "#55317b", lessons: [
+    ["A से Z तक अक्षरों की पहचान", ""], ["बड़े अंग्रेज़ी अक्षर सीखें", ""], ["छोटे अंग्रेज़ी अक्षर सीखें", ""],
+    ["अक्षरों की आवाज़ें पहचानें", ""], ["Apple, Ball और Cat जैसे शब्द", ""], ["चित्र देखकर शब्द पहचानें", ""],
+    ["अंग्रेज़ी की छोटी कहानियाँ", ""]
+  ]},
+  { name: "हिंदी और मराठी", icon: "📖", color: "#724126", lessons: [
+    ["हिंदी स्वर पहचानें", ""], ["हिंदी व्यंजन पहचानें", ""], ["मराठी स्वर पहचानें", ""],
+    ["मराठी व्यंजन पहचानें", ""], ["चित्र देखकर शब्द सीखें", ""], ["छोटी कविताएँ और कहानियाँ", ""]
+  ]},
+  { name: "विज्ञान और हमारी दुनिया", icon: "🌍", color: "#145344", lessons: [
+    ["हमारे शरीर के अंग", ""], ["पाँच इंद्रियों की पहचान", ""], ["जानवर और पक्षी", ""], ["पेड़ और पौधे", ""],
+    ["फल और सब्जियाँ", ""], ["पानी, हवा और मिट्टी", ""], ["दिन और रात कैसे होते हैं", ""], ["सूरज, चाँद और ग्रह", ""]
+  ]},
+  { name: "तर्कशक्ति और दिमागी खेल", icon: "🧠", color: "#583367", lessons: [
+    ["एक जैसी वस्तुएँ मिलाएँ", ""], ["रंगों को अलग करना सीखें", ""], ["आकृतियों का मिलान करें", ""],
+    ["आसान पहेलियाँ", ""], ["चित्रों में अंतर खोजें", ""], ["याददाश्त बढ़ाने वाले खेल", ""], ["सरल पैटर्न पहचानें", ""]
+  ]},
+  { name: "लेखन और रचनात्मकता", icon: "🎨", color: "#713450", lessons: [
+    ["पेंसिल पकड़ना सीखें", ""], ["सीधी रेखाएँ बनाना", ""], ["घुमावदार रेखाएँ बनाना", ""],
+    ["बिंदुओं को जोड़ना", ""], ["चित्र बनाना और रंग भरना", ""], ["अपनी कल्पना से आकृतियाँ बनाएँ", ""]
+  ]},
+  { name: "अच्छी आदतें और बातचीत", icon: "🗣️", color: "#164d63", lessons: [
+    ["अपना नाम और परिचय देना", ""], ["कृपया, माफ़ कीजिए और धन्यवाद", ""], ["मिल बाँटकर रहना", ""],
+    ["अच्छी आदतें सीखें", ""], ["अपनी चीजें व्यवस्थित रखना", ""], ["सुनना और बोलना सीखें", ""],
+    ["सवाल पूछना सीखें", ""], ["अपनी भावनाएँ व्यक्त करना", ""]
+  ]}
+];
 
-  // Video list ek vela load hote; topic tap kelyavar tichi vaat pahto.
-  const ready = sb.from(GS.TABLE).select("topic_id, video_url").then(({ data, error }) => {
-    if (error) throw error;
-    videos = Object.fromEntries(data.map(r => [r.topic_id, r.video_url]));
-  }).catch(() => { failed = true; });
+/* State. The storage key is unchanged, so progress saved earlier is kept. */
+const STORAGE_KEY = "nexora_little_explorers_progress_v1";
+const shortNames = ["गणित", "अंग्रेज़ी", "हिंदी व मराठी", "विज्ञान", "तर्कशक्ति", "लेखन", "अच्छी आदतें"];
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+const lessons = course.flatMap((s, si) =>
+  s.lessons.map((l, li) => ({ id: si + "-" + li, si, li, subject: s.name, icon: s.icon, color: s.color, title: l[0], video: l[1] }))
+);
+let done = new Set();
+try { done = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY)) || []); } catch (e) {}
+let current = 0;
 
-  function showTopic(t) {
-    const url = videos[t.id];
-    title.textContent = t.name;
-    video.hidden = !url;
-    note.hidden = !!url;
-    note.textContent = failed
-      ? "व्हिडिओ लोड होऊ शकला नाही. इंटरनेट तपासा आणि पेज पुन्हा उघडा."
-      : "या विषयाचा व्हिडिओ अजून आलेला नाही.";
-    if (url) { video.src = url; video.play().catch(() => {}); }
-    else { video.pause(); video.removeAttribute("src"); video.load(); }
-    player.hidden = false;
-    player.scrollIntoView({
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-      block: "start"
-    });
+/* Build the stories (subject navigation) and the tile grids (lessons) */
+$("stories").innerHTML = course.map((s, si) => `
+  <button class="story" data-si="${si}">
+    <span class="ring"><i style="background:${s.color}">${s.icon}</i></span>
+    <span class="lbl">${shortNames[si]}</span>
+  </button>`).join("");
+
+$("sections").innerHTML = course.map((s, si) => `
+  <section class="sec" id="sec${si}">
+    <h2 class="sec-h"><span>${s.icon}</span>${s.name}<small class="cnt"></small></h2>
+    <div class="grid">
+      ${s.lessons.map((l, li) => `
+        <button class="tile" data-idx="${lessons.findIndex(x => x.si === si && x.li === li)}" style="background:${s.color}">
+          <b>${pad(li + 1)}</b><span>${l[0]}</span>
+        </button>`).join("")}
+    </div>
+  </section>`).join("");
+
+const storyEls = [...$("stories").querySelectorAll(".story")];
+const rings = [...$("stories").querySelectorAll(".ring")];
+const secEls = course.map((_, si) => $("sec" + si));
+const cnts = secEls.map(el => el.querySelector(".cnt"));
+const tiles = [];
+document.querySelectorAll(".tile").forEach(t => tiles[t.dataset.idx] = t);
+const video = $("video"), empty = $("empty");
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...done])); } catch (e) {}
+}
+
+function setActiveStory(si) {
+  storyEls.forEach((b, i) => b.setAttribute("aria-current", i === si ? "true" : "false"));
+  const b = storyEls[si], nav = $("stories");
+  nav.scrollTo({ left: b.offsetLeft - nav.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth" });
+}
+
+/* Show only the lessons of the selected subject */
+function showSubject(si) {
+  secEls.forEach((el, i) => { el.hidden = i !== si; });
+  setActiveStory(si);
+}
+
+function refresh() {
+  const total = lessons.length, count = done.size;
+  $("likes").textContent = `${count} / ${total} पाठ पूरे`;
+  $("topPct").textContent = Math.round(count / total * 100) + "%";
+
+  lessons.forEach((l, i) => {
+    tiles[i].classList.toggle("done", done.has(l.id));
+    tiles[i].classList.toggle("active", i === current);
+  });
+
+  course.forEach((s, si) => {
+    const n = lessons.filter(l => l.si === si && done.has(l.id)).length;
+    cnts[si].textContent = `${n} / ${s.lessons.length}`;
+    rings[si].classList.toggle("complete", n === s.lessons.length);
+  });
+
+  const curDone = done.has(lessons[current].id);
+  $("doneBtn").setAttribute("aria-pressed", curDone ? "true" : "false");
+  $("doneLbl").textContent = curDone ? "पूरा हुआ" : "पूरा करें";
+  $("prevBtn").disabled = current === 0;
+  $("nextBtn").disabled = current === lessons.length - 1;
+}
+
+function openLesson(idx, scroll = true) {
+  if (idx < 0 || idx >= lessons.length) return;
+  current = idx;
+  const l = lessons[idx];
+
+  video.pause();
+  $("emptyTitle").textContent = "पाठ जल्द ही उपलब्ध होगा";
+  $("emptyText").textContent = "इस पाठ का वीडियो जल्द जोड़ा जाएगा।";
+  if (l.video) {
+    video.src = l.video;
+    video.hidden = false;
+    empty.hidden = true;
+  } else {
+    video.removeAttribute("src");
+    video.load();
+    video.hidden = true;
+    empty.hidden = false;
   }
 
-  document.getElementById("close").onclick = () => {
-    video.pause(); video.removeAttribute("src"); video.load(); player.hidden = true;
-  };
+  $("pAv").textContent = l.icon;
+  $("pAv").style.background = l.color;
+  $("pSub").textContent = l.subject;
+  $("pLesson").textContent = "पाठ " + pad(l.li + 1);
+  $("capSubject").textContent = l.subject;
+  $("capTitle").textContent = l.title;
 
-  const list = document.getElementById("list");
-  GS.TOPICS.forEach((t, i) => {
-    const b = document.createElement("button");
-    b.className = "topic";
-    b.style.setProperty("--c", COLORS[i % COLORS.length]);
-    b.textContent = t.name;
-    b.onclick = async () => { await ready; showTopic(t); };
-    list.appendChild(b);
-  });
+  refresh();
+  showSubject(l.si);
+  if (scroll) $("player").scrollIntoView({ block: "start" });
+}
+
+video.addEventListener("error", () => {
+  if (!video.getAttribute("src")) return;
+  video.hidden = true;
+  empty.hidden = false;
+  $("emptyTitle").textContent = "वीडियो लोड नहीं हो सका";
+  $("emptyText").textContent = "इंटरनेट कनेक्शन जाँचें और पेज दोबारा खोलें।";
+});
+
+$("stories").addEventListener("click", e => {
+  const b = e.target.closest(".story");
+  if (!b) return;
+  showSubject(Number(b.dataset.si));
+  secEls[Number(b.dataset.si)].scrollIntoView({ block: "start" });
+});
+$("sections").addEventListener("click", e => {
+  const t = e.target.closest(".tile");
+  if (t) openLesson(Number(t.dataset.idx));
+});
+$("prevBtn").addEventListener("click", () => openLesson(current - 1));
+$("nextBtn").addEventListener("click", () => openLesson(current + 1));
+$("viewAll").addEventListener("click", () => secEls[lessons[current].si].scrollIntoView({ block: "start" }));
+$("doneBtn").addEventListener("click", () => {
+  const id = lessons[current].id;
+  if (done.has(id)) done.delete(id); else done.add(id);
+  save();
+  refresh();
+});
+$("backBtn").addEventListener("click", () => {
+  if (history.length > 1) history.back(); else location.href = "home.html";
+});
+
+/* ---- Full screen, kids lock, and eye care ---- */
+/* Tune here: DAILY_LIMIT and BREAK_AFTER are in seconds */
+const TIME_KEY = "nexora_screen_time_v1", LOCK_KEY = "nexora_lock_v1", COMFORT_KEY = "nexora_comfort_v1";
+const DAILY_LIMIT = 60 * 60; // 1 hour a day
+const BREAK_AFTER = 20 * 60; // rest break after 20 minutes of continuous viewing
+const getLS = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const today = () => new Date().toLocaleDateString("en-CA");
+let usage = { date: today(), sec: 0 };
+try { const u = JSON.parse(getLS(TIME_KEY)); if (u && u.date === today()) usage = u; } catch (e) {}
+let watchedRun = 0, gateAns = 0;
+const notice = $("notice"), noticeBtn = $("noticeBtn"), gate = $("gate");
+
+function saveUsage() { try { localStorage.setItem(TIME_KEY, JSON.stringify(usage)); } catch (e) {} }
+function showTime() { $("screenTime").textContent = `आज ${Math.floor(usage.sec / 60)} / ${DAILY_LIMIT / 60} मिनट`; }
+function showNotice(title, text, label, wait) {
+  $("noticeTitle").textContent = title;
+  $("noticeText").textContent = text;
+  noticeBtn.textContent = label;
+  noticeBtn.disabled = wait;
+  notice.hidden = false;
+}
+function limitReached() {
+  video.pause();
+  showNotice("आज का समय पूरा हुआ", "कल फिर मिलेंगे! छोटे बच्चों के लिए रोज़ एक घंटे तक स्क्रीन समय काफी है।", "ठीक है", false);
+}
+function startBreak() {
+  let left = 20;
+  showNotice("आँखों को आराम दें", "दूर की किसी चीज़ को 20 सेकंड तक देखें।", `रुकें (${left})`, true);
+  const t = setInterval(() => {
+    left--;
+    if (left > 0) { noticeBtn.textContent = `रुकें (${left})`; return; }
+    clearInterval(t);
+    noticeBtn.textContent = "पाठ जारी रखें";
+    noticeBtn.disabled = false;
+  }, 1000);
+}
+noticeBtn.addEventListener("click", () => {
+  notice.hidden = true;
+  if (usage.sec < DAILY_LIMIT) video.play().catch(() => {});
+});
+video.addEventListener("play", () => { if (usage.sec >= DAILY_LIMIT) limitReached(); });
+
+/* Count viewing time once a second, only while the video is actually playing */
+setInterval(() => {
+  if (video.paused || video.ended) return;
+  if (usage.date !== today()) usage = { date: today(), sec: 0 };
+  usage.sec++;
+  watchedRun++;
+  if (usage.sec % 10 === 0) saveUsage();
+  showTime();
+  if (usage.sec >= DAILY_LIMIT) { saveUsage(); limitReached(); }
+  else if (watchedRun >= BREAK_AFTER) { watchedRun = 0; video.pause(); startBreak(); }
+}, 1000);
+window.addEventListener("pagehide", saveUsage);
+
+/* Kids lock: greys out and disables navigation; unlocking needs a parent to answer a sum */
+function setLock(on) {
+  document.body.classList.toggle("locked", on);
+  [$("backBtn"), $("stories"), $("sections"), document.querySelector(".nav-btns"), $("viewAll")].forEach(el => { el.inert = on; });
+  $("lockBtn").setAttribute("aria-pressed", on ? "true" : "false");
+  $("lockBtn").textContent = on ? "लॉक चालू है" : "बच्चों का लॉक";
+  try { localStorage.setItem(LOCK_KEY, on ? "1" : "0"); } catch (e) {}
+}
+function openGate() {
+  const a = 10 + Math.floor(Math.random() * 30), b = 10 + Math.floor(Math.random() * 30);
+  gateAns = a + b;
+  const options = new Set([gateAns]);
+  while (options.size < 3) options.add(gateAns + (Math.random() < 0.5 ? -1 : 1) * (1 + Math.floor(Math.random() * 9)));
+  $("gateQ").textContent = `${a} + ${b} = ?`;
+  $("gateOpts").innerHTML = [...options].sort(() => Math.random() - 0.5).map(v => `<button class="chip" data-v="${v}">${v}</button>`).join("");
+  gate.hidden = false;
+}
+$("lockBtn").addEventListener("click", () => {
+  if (document.body.classList.contains("locked")) openGate(); else setLock(true);
+});
+$("gateOpts").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (Number(b.dataset.v) === gateAns) { gate.hidden = true; setLock(false); }
+  else { b.disabled = true; b.textContent = "गलत"; }
+});
+$("gateCancel").addEventListener("click", () => { gate.hidden = true; });
+
+/* Warm screen (comfort) mode: a soft amber tint that reduces harsh blue light */
+function setComfort(on) {
+  document.documentElement.classList.toggle("comfort", on);
+  $("comfortBtn").setAttribute("aria-pressed", on ? "true" : "false");
+  try { localStorage.setItem(COMFORT_KEY, on ? "1" : "0"); } catch (e) {}
+}
+$("comfortBtn").addEventListener("click", () => setComfort(!document.documentElement.classList.contains("comfort")));
+
+/* Full screen for the video; landscape on phones where supported */
+$("fsBtn").addEventListener("click", () => {
+  const frame = $("frame");
+  if (frame.requestFullscreen) {
+    frame.requestFullscreen().then(() => {
+      if (screen.orientation) screen.orientation.lock("landscape").catch(() => {});
+    }).catch(() => {});
+  } else if (video.webkitEnterFullscreen) {
+    video.webkitEnterFullscreen();
+  }
+});
+document.addEventListener("fullscreenchange", () => {
+  if (!document.fullscreenElement && screen.orientation) { try { screen.orientation.unlock(); } catch (e) {} }
+});
+
+setLock(getLS(LOCK_KEY) === "1");
+setComfort(getLS(COMFORT_KEY) === "1");
+showTime();
+openLesson(0, false);
 </script>
 </body>
 </html>
