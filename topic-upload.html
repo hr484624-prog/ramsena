@@ -1,113 +1,172 @@
 <!DOCTYPE html>
-<html lang="mr">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nexora · व्हिडिओ अपलोड</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nexora – वीडियो अपलोड</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --paper: #FDFEFF; --rule: #D5E4F0; --ink: #1F2D4D; --teal: #1F7A6F;
-    --marigold: #F5B233; --coral: #EF6A4C; --violet: #7B6FD6;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; min-height: 100vh; color: var(--ink);
-    background: repeating-linear-gradient(to bottom, var(--paper) 0 31px, var(--rule) 31px 32px);
-    font-family: "Noto Sans Devanagari", "Nirmala UI", Mangal, sans-serif; line-height: 1.6;
-  }
-  .wrap { max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 24px) 16px 40px; }
-  h1 { font: 800 2rem/1.2 "Baloo 2", "Noto Sans Devanagari", sans-serif; margin: 0 0 8px; }
-  .hint { margin: 0 0 20px; }
-  .row {
-    position: relative; background: #fff; border: 2px solid var(--ink); border-radius: 14px;
-    padding: 12px 14px 12px 22px; margin: 0 0 12px;
-  }
-  .row::before {
-    content: ""; position: absolute; left: -2px; top: -2px; bottom: -2px;
-    width: 12px; border-radius: 14px 0 0 14px; background: var(--c);
-  }
-  .name { margin: 0; font: 700 1.25rem "Baloo 2", "Noto Sans Devanagari", sans-serif; }
-  .status { margin: 0 0 10px; font-size: .95rem; }
-  .status.has { color: var(--teal); font-weight: 600; }
-  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  input[type="file"] { max-width: 100%; font-size: .9rem; }
-  button {
-    font: 600 1rem "Noto Sans Devanagari", sans-serif; color: #fff; background: var(--ink);
-    border: 0; border-radius: 10px; padding: 10px 16px; min-height: 44px; cursor: pointer;
-  }
-  button:disabled { opacity: .5; cursor: wait; }
-  button:focus-visible, input:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
+:root{--ink:#262626;--muted:#8e8e8e;--line:#dbdbdb;--bg:#fafafa;--ok:#25b465}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans Devanagari",-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:24px;margin:0 0 6px}
+h2{font-size:17px;margin:28px 0 4px}
+p{margin:0}
+.note{font-size:14px;color:var(--muted);margin:4px 0 12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:16px}
+.card ol{margin:8px 0 0;padding-left:20px;font-size:14px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+input[type="text"]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:inherit}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 16px;background:var(--ink);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);padding:6px 12px;font-size:13px;white-space:nowrap}
+.controls{display:flex;align-items:center;gap:12px;margin-top:14px}
+.controls span{font-size:13px;color:var(--muted)}
+.row{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.no{width:36px;height:36px;border-radius:9px;background:#f0f0f0;display:grid;place-items:center;font-size:13px;color:var(--muted)}
+.title{font-weight:600}
+.st{font-size:13px;color:var(--muted)}
+.st.ok{color:var(--ok)}
+.url{display:flex;gap:6px;margin-top:6px}
+.url input{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--muted)}
+.pick{margin-top:6px}
+.pick input{font-size:13px;max-width:100%}
+.bar{height:6px;background:#ececec;border-radius:6px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--ok)}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>व्हिडिओ अपलोड</h1>
-  <p class="hint">प्रत्येक विषयासाठी एक व्हिडिओ निवडा. MP4 फाइल सर्वात चांगली चालते. नवीन व्हिडिओ अपलोड केल्यास जुना बदलला जाईल.</p>
-  <div id="list"><p>लोड होत आहे...</p></div>
-</div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="data/js/topics-config.js"></script>
+<main class="wrap">
+  <h1>पाठ के वीडियो अपलोड करें</h1>
+  <p class="note">यह पेज सिर्फ़ आप अपने कंप्यूटर या फ़ोन पर खोलें। इसे बच्चों की साइट पर न डालें।</p>
+
+  <section class="card">
+    <strong>पहली बार सेटअप (एक बार करें)</strong>
+    <ol>
+      <li>cloudinary.com पर मुफ़्त अकाउंट बनाएँ।</li>
+      <li>डैशबोर्ड पर दिखने वाला "Cloud name" नीचे डालें।</li>
+      <li>Settings, फिर Upload, फिर Upload presets खोलें और "Add upload preset" दबाएँ। "Signing mode" को Unsigned रखकर सेव करें।</li>
+      <li>उस preset का नाम नीचे डालें।</li>
+    </ol>
+    <label for="cloud">Cloud name</label>
+    <input type="text" id="cloud" autocomplete="off">
+    <label for="preset">Upload preset</label>
+    <input type="text" id="preset" autocomplete="off">
+    <div class="controls"><button id="saveSetup">सेव करें</button><span id="setupMsg"></span></div>
+  </section>
+
+  <h2>पाठ</h2>
+  <p class="note">वीडियो चुनें और अपलोड होने दें। फिर "कॉपी" दबाकर लिंक को Nexora फ़ाइल में उस पाठ की "" के बीच डालें।</p>
+  <p class="note" id="count"></p>
+  <div id="list"></div>
+</main>
+
 <script>
-  const sb = supabase.createClient(GS.SUPABASE_URL, GS.SUPABASE_KEY);
-  const COLORS = ["var(--marigold)", "var(--teal)", "var(--coral)", "var(--violet)"];
-  const list = document.getElementById("list");
+/* Lesson titles, in the same order as the Nexora course. A lesson's key is "subjectIndex-lessonIndex". */
+const course = [
+  { name: "गणित", lessons: ["1 से 10 तक गिनती", "1 से 20 तक गिनती", "वस्तुओं को गिनना सीखें", "बड़ा और छोटा पहचानें", "गोला, वर्ग और त्रिभुज", "संख्याएँ और सरल पैटर्न"] },
+  { name: "अंग्रेज़ी", lessons: ["A से Z तक अक्षरों की पहचान", "बड़े अंग्रेज़ी अक्षर सीखें", "छोटे अंग्रेज़ी अक्षर सीखें", "अक्षरों की आवाज़ें पहचानें", "Apple, Ball और Cat जैसे शब्द", "चित्र देखकर शब्द पहचानें", "अंग्रेज़ी की छोटी कहानियाँ"] },
+  { name: "हिंदी और मराठी", lessons: ["हिंदी स्वर पहचानें", "हिंदी व्यंजन पहचानें", "मराठी स्वर पहचानें", "मराठी व्यंजन पहचानें", "चित्र देखकर शब्द सीखें", "छोटी कविताएँ और कहानियाँ"] },
+  { name: "विज्ञान और हमारी दुनिया", lessons: ["हमारे शरीर के अंग", "पाँच इंद्रियों की पहचान", "जानवर और पक्षी", "पेड़ और पौधे", "फल और सब्जियाँ", "पानी, हवा और मिट्टी", "दिन और रात कैसे होते हैं", "सूरज, चाँद और ग्रह"] },
+  { name: "तर्कशक्ति और दिमागी खेल", lessons: ["एक जैसी वस्तुएँ मिलाएँ", "रंगों को अलग करना सीखें", "आकृतियों का मिलान करें", "आसान पहेलियाँ", "चित्रों में अंतर खोजें", "याददाश्त बढ़ाने वाले खेल", "सरल पैटर्न पहचानें"] },
+  { name: "लेखन और रचनात्मकता", lessons: ["पेंसिल पकड़ना सीखें", "सीधी रेखाएँ बनाना", "घुमावदार रेखाएँ बनाना", "बिंदुओं को जोड़ना", "चित्र बनाना और रंग भरना", "अपनी कल्पना से आकृतियाँ बनाएँ"] },
+  { name: "अच्छी आदतें और बातचीत", lessons: ["अपना नाम और परिचय देना", "कृपया, माफ़ कीजिए और धन्यवाद", "मिल बाँटकर रहना", "अच्छी आदतें सीखें", "अपनी चीजें व्यवस्थित रखना", "सुनना और बोलना सीखें", "सवाल पूछना सीखें", "अपनी भावनाएँ व्यक्त करना"] }
+];
 
-  function setStatus(el, has, text) {
-    el.textContent = text;
-    el.classList.toggle("has", has);
-  }
+const LS_CFG = "nexora_upload_cfg_v1", LS_VID = "nexora_videos_v1";
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+const total = course.reduce((n, s) => n + s.lessons.length, 0);
 
-  async function draw() {
-    const { data: { user } } = await sb.auth.getUser();
-    if (!user) { list.innerHTML = "<p>Upload sathi pratham Nexora madhe login kara, mag ha page punha ughda.</p>"; return; }
-    if (user.email !== GS.ADMIN_EMAIL) { list.innerHTML = "<p>Ha page fakt admin sathi aahe.</p>"; return; }
-    const { data, error } = await sb.from(GS.TABLE).select("topic_id, video_url");
-    if (error) {
-      list.innerHTML = "<p>विषय लोड झाले नाहीत. इंटरनेट तपासा आणि पेज पुन्हा उघडा.</p>";
-      return;
+function load(key, fallback) {
+  try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch (e) { return fallback; }
+}
+function store(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+}
+
+let cfg = load(LS_CFG, { cloud: "", preset: "" });
+let videos = load(LS_VID, {});
+$("cloud").value = cfg.cloud;
+$("preset").value = cfg.preset;
+
+$("saveSetup").addEventListener("click", () => {
+  cfg = { cloud: $("cloud").value.trim(), preset: $("preset").value.trim() };
+  if (!cfg.cloud || !cfg.preset) { $("setupMsg").textContent = "दोनों जानकारी भरें।"; return; }
+  store(LS_CFG, cfg);
+  $("setupMsg").textContent = "सेव हो गया।";
+});
+
+function render() {
+  $("list").innerHTML = course.map((s, si) => `
+    <h2>${s.name}</h2>
+    ${s.lessons.map((t, li) => {
+      const id = si + "-" + li, url = videos[id];
+      return `
+      <div class="row" data-id="${id}">
+        <div class="no">${pad(li + 1)}</div>
+        <div>
+          <div class="title">${t}</div>
+          <div class="st${url ? " ok" : ""}">${url ? "अपलोड हो गया" : "वीडियो बाकी है"}</div>
+          ${url ? `<div class="url"><input readonly value="${url}"><button class="ghost copy">कॉपी</button></div>` : ""}
+          <div class="pick"><input type="file" accept="video/*"></div>
+          <div class="bar" hidden><i></i></div>
+        </div>
+      </div>`;
+    }).join("")}`).join("");
+  $("count").textContent = `${Object.keys(videos).length} / ${total} वीडियो अपलोड हो चुके हैं`;
+}
+
+function upload(row, file) {
+  const status = row.querySelector(".st"), bar = row.querySelector(".bar"), fill = bar.firstElementChild;
+  if (!cfg.cloud || !cfg.preset) { status.textContent = "पहले ऊपर सेटअप सेव करें।"; return; }
+
+  const form = new FormData();
+  form.append("file", file);
+  form.append("upload_preset", cfg.preset);
+
+  const xhr = new XMLHttpRequest();
+  xhr.open("POST", `https://api.cloudinary.com/v1_1/${encodeURIComponent(cfg.cloud)}/video/upload`);
+  bar.hidden = false;
+  status.textContent = "अपलोड हो रहा है…";
+  xhr.upload.onprogress = e => {
+    if (e.lengthComputable) fill.style.width = Math.round(e.loaded / e.total * 100) + "%";
+  };
+  xhr.onload = () => {
+    let res = {};
+    try { res = JSON.parse(xhr.responseText); } catch (e) {}
+    if (xhr.status === 200 && res.secure_url) {
+      videos[row.dataset.id] = res.secure_url;
+      store(LS_VID, videos);
+      render();
+    } else {
+      bar.hidden = true;
+      status.textContent = "अपलोड नहीं हुआ: " + (res.error && res.error.message ? res.error.message : "सेटअप या इंटरनेट जाँचें।");
     }
-    const have = Object.fromEntries(data.map(r => [r.topic_id, r.video_url]));
-    list.innerHTML = "";
-    GS.TOPICS.forEach((t, i) => {
-      const row = document.createElement("div");
-      row.className = "row";
-      row.style.setProperty("--c", COLORS[i % COLORS.length]);
-      row.innerHTML = '<p class="name"></p><p class="status"></p>' +
-        '<div class="controls"><input type="file" accept="video/*"><button>अपलोड करा</button></div>';
-      row.querySelector(".name").textContent = t.name;
-      const status = row.querySelector(".status");
-      const input = row.querySelector("input");
-      const btn = row.querySelector("button");
-      setStatus(status, !!have[t.id], have[t.id] ? "व्हिडिओ आहे" : "व्हिडिओ नाही");
-      btn.onclick = () => upload(t, input.files[0], status, btn);
-      list.appendChild(row);
-    });
-  }
+  };
+  xhr.onerror = () => { bar.hidden = true; status.textContent = "इंटरनेट कनेक्शन जाँचें।"; };
+  xhr.send(form);
+}
 
-  async function upload(t, file, status, btn) {
-    if (!file) { setStatus(status, false, "आधी व्हिडिओ फाइल निवडा."); return; }
-    btn.disabled = true;
-    setStatus(status, false, "अपलोड होत आहे...");
-    const ext = file.name.includes(".") ? file.name.split(".").pop().toLowerCase() : "mp4";
-    const { data: { user } } = await sb.auth.getUser();
-    const path = `${user.id}/topic-${t.id}-${Date.now()}.${ext}`;
-    const up = await sb.storage.from(GS.BUCKET).upload(path, file, { contentType: file.type || "video/mp4" });
-    if (up.error) {
-      setStatus(status, false, "अपलोड झाला नाही. फाइलचा आकार तपासा आणि पुन्हा करा.");
-      btn.disabled = false;
-      return;
-    }
-    const { data: pub } = sb.storage.from(GS.BUCKET).getPublicUrl(path);
-    const { error } = await sb.from(GS.TABLE).upsert(
-      { topic_id: t.id, video_url: pub.publicUrl, updated_at: new Date().toISOString() },
-      { onConflict: "topic_id" }
-    );
-    btn.disabled = false;
-    setStatus(status, !error, error ? "व्हिडिओ सेव्ह झाला नाही. पुन्हा प्रयत्न करा." : "अपलोड झाला");
-  }
+$("list").addEventListener("change", e => {
+  if (!e.target.matches('input[type="file"]') || !e.target.files[0]) return;
+  upload(e.target.closest(".row"), e.target.files[0]);
+});
 
-  draw();
+$("list").addEventListener("click", e => {
+  const btn = e.target.closest(".copy");
+  if (!btn) return;
+  const input = btn.previousElementSibling;
+  input.select();
+  const ok = document.execCommand("copy");
+  btn.textContent = ok ? "कॉपी हुआ" : "हाथ से कॉपी करें";
+  setTimeout(() => { btn.textContent = "कॉपी"; }, 1500);
+});
+
+render();
 </script>
 </body>
 </html>
