@@ -36,10 +36,12 @@ button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);paddi
 .pick input{font-size:13px;max-width:100%}
 .bar{height:6px;background:#ececec;border-radius:6px;overflow:hidden;margin-top:8px}
 .bar i{display:block;height:100%;width:0;background:var(--ok)}
+.banner{position:sticky;top:0;z-index:5;margin:0 -16px 12px;padding:10px 16px;background:#fff4d6;color:#6b4e00;font-size:14px;font-weight:600;border-bottom:1px solid #f1d98a}
 </style>
 </head>
 <body>
 <main class="wrap">
+  <div class="banner" id="banner" hidden></div>
   <h1>पाठ के वीडियो अपलोड करें</h1>
   <p class="note">यह पेज सिर्फ़ आप अपने कंप्यूटर या फ़ोन पर खोलें। इसे बच्चों की साइट पर न डालें।</p>
 
@@ -120,6 +122,50 @@ function render() {
   $("count").textContent = `${Object.keys(videos).length} / ${total} वीडियो अपलोड हो चुके हैं`;
 }
 
+/* Keep an upload running: Back and tab-close are blocked while any upload is in progress, and the screen stays on */
+let activeUploads = 0, wakeLock = null;
+const banner = $("banner");
+
+function onBack() {
+  history.pushState({ guard: true }, "");
+  banner.textContent = "अपलोड पूरा होने तक वापस न जाएँ। पेज खुला रखें।";
+}
+function onLeave(e) {
+  e.preventDefault();
+  e.returnValue = "";
+}
+async function keepAwake(on) {
+  try {
+    if (on && !wakeLock && "wakeLock" in navigator) {
+      wakeLock = await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release", () => { wakeLock = null; });
+    }
+    if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch (e) {}
+}
+function guardStart() {
+  activeUploads++;
+  if (activeUploads > 1) return;
+  try { history.pushState({ guard: true }, ""); } catch (e) {}
+  window.addEventListener("popstate", onBack);
+  window.addEventListener("beforeunload", onLeave);
+  banner.textContent = "अपलोड चल रहा है। पूरा होने तक यह पेज खुला रखें।";
+  banner.hidden = false;
+  keepAwake(true);
+}
+function guardEnd() {
+  activeUploads--;
+  if (activeUploads > 0) return;
+  window.removeEventListener("popstate", onBack);
+  window.removeEventListener("beforeunload", onLeave);
+  banner.hidden = true;
+  keepAwake(false);
+  if (history.state && history.state.guard) history.back();
+}
+document.addEventListener("visibilitychange", () => {
+  if (activeUploads > 0 && document.visibilityState === "visible") keepAwake(true);
+});
+
 function upload(row, file) {
   const status = row.querySelector(".st"), bar = row.querySelector(".bar"), fill = bar.firstElementChild;
   if (!cfg.cloud || !cfg.preset) { status.textContent = "पहले ऊपर सेटअप सेव करें।"; return; }
@@ -148,6 +194,8 @@ function upload(row, file) {
     }
   };
   xhr.onerror = () => { bar.hidden = true; status.textContent = "इंटरनेट कनेक्शन जाँचें।"; };
+  xhr.onloadend = guardEnd;
+  guardStart();
   xhr.send(form);
 }
 
