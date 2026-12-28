@@ -166,6 +166,15 @@ document.addEventListener("visibilitychange", () => {
   if (activeUploads > 0 && document.visibilityState === "visible") keepAwake(true);
 });
 
+/* Readable speed and time left for the upload status line */
+function fmtSpeed(bytesPerSec) {
+  return bytesPerSec >= 1048576 ? (bytesPerSec / 1048576).toFixed(1) + " MB/s" : Math.round(bytesPerSec / 1024) + " KB/s";
+}
+function fmtTime(sec) {
+  if (!isFinite(sec) || sec < 0) return "";
+  return sec < 60 ? Math.ceil(sec) + " सेकंड" : Math.ceil(sec / 60) + " मिनट";
+}
+
 function upload(row, file) {
   const status = row.querySelector(".st"), bar = row.querySelector(".bar"), fill = bar.firstElementChild;
   if (!cfg.cloud || !cfg.preset) { status.textContent = "पहले ऊपर सेटअप सेव करें।"; return; }
@@ -177,9 +186,16 @@ function upload(row, file) {
   const xhr = new XMLHttpRequest();
   xhr.open("POST", `https://api.cloudinary.com/v1_1/${encodeURIComponent(cfg.cloud)}/video/upload`);
   bar.hidden = false;
-  status.textContent = "अपलोड हो रहा है…";
+  const mb = file.size / 1048576, started = Date.now();
+  status.textContent = mb > 50 ? `फ़ाइल ${mb.toFixed(0)} MB की है। छोटी (720p) करने से अपलोड जल्दी होगा।` : "अपलोड हो रहा है…";
   xhr.upload.onprogress = e => {
-    if (e.lengthComputable) fill.style.width = Math.round(e.loaded / e.total * 100) + "%";
+    if (!e.lengthComputable) return;
+    const pct = Math.round(e.loaded / e.total * 100);
+    fill.style.width = pct + "%";
+    const secs = (Date.now() - started) / 1000;
+    if (secs < 2) return;
+    const speed = e.loaded / secs;
+    status.textContent = `${pct}%, ${fmtSpeed(speed)}, लगभग ${fmtTime((e.total - e.loaded) / speed)} बाकी`;
   };
   xhr.onload = () => {
     let res = {};
