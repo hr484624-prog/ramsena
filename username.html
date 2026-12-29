@@ -172,7 +172,22 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script type="module">
+  // पहिला CDN fail झाला तर दुसरा वापरतो. QRCode नावाने browser मध्ये उपलब्ध करतो.
+  const qrSources = [
+    "https://cdn.jsdelivr.net/npm/qrcode@1.5.3/+esm",
+    "https://esm.sh/qrcode@1.5.3"
+  ];
+  for (const src of qrSources) {
+    try {
+      const lib = await import(src);
+      window.QRCode = lib.default || lib;
+      break;
+    } catch (e) {
+      console.error("QR library load failed:", src, e);
+    }
+  }
+</script>
 
 <script>
   const supabaseClient = supabase.createClient(
@@ -265,12 +280,32 @@
     clearInterval(countdownTimer);
   }
 
+  // QR library module load होईपर्यंत थोडा वेळ वाट पाहतो
+  function waitForQrLib(maxMs = 15000) {
+    return new Promise(resolve => {
+      const start = Date.now();
+      const check = () => {
+        if (window.QRCode) return resolve(true);
+        if (Date.now() - start > maxMs) return resolve(false);
+        setTimeout(check, 200);
+      };
+      check();
+    });
+  }
+
   async function startQrLogin() {
     stopQrPolling();
     const myGen = genId;
     showView("qrSection", "QR Code ने Login करा");
     document.getElementById("qrTimer").innerText = "";
     setQrStatus("QR बनवत आहे...");
+
+    const libReady = await waitForQrLib();
+    if (myGen !== genId) return;
+    if (!libReady) {
+      setQrStatus("QR library load झाली नाही. Internet तपासा आणि पेज reload करा.");
+      return;
+    }
 
     const { data, error } = await supabaseClient.functions.invoke("qr-create", { body: {} });
     if (myGen !== genId) return;
