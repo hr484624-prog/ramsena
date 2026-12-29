@@ -1,1818 +1,507 @@
 <!DOCTYPE html>
 <html lang="mr">
-
 <head>
-
   <meta charset="UTF-8">
-
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NEXORA - Account</title>
-
   <style>
-
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
+    :focus-visible { outline: 3px solid #2979ff; outline-offset: 2px; }
 
     body {
-      margin: 0;
-      min-height: 100vh;
-      padding: 20px;
-
-      font-family: Arial, sans-serif;
-
+      margin: 0; min-height: 100vh; padding: 20px; font-family: Arial, sans-serif;
       background:
-        radial-gradient(
-          circle at top left,
-          #ff4fa3 0%,
-          transparent 35%
-        ),
-        radial-gradient(
-          circle at bottom right,
-          #2979ff 0%,
-          transparent 38%
-        ),
-        linear-gradient(
-          145deg,
-          #050505,
-          #101525,
-          #071b38
-        );
-
-      display: flex;
-      justify-content: center;
-      align-items: center;
+        radial-gradient(circle at top left, #ff4fa3 0%, transparent 35%),
+        radial-gradient(circle at bottom right, #2979ff 0%, transparent 38%),
+        linear-gradient(145deg, #050505, #101525, #071b38);
+      display: flex; justify-content: center; align-items: center;
     }
 
     .box {
-      width: 100%;
-      max-width: 420px;
-
-      background:
-        linear-gradient(
-          145deg,
-          rgba(255,255,255,0.98),
-          rgba(246,248,255,0.98)
-        );
-
-      padding: 28px 24px 30px;
-
-      border-radius: 26px;
-
+      width: 100%; max-width: 420px; padding: 28px 24px 30px; border-radius: 26px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.98), rgba(246,248,255,0.98));
       border: 2px solid rgba(255,79,163,0.35);
-
-      box-shadow:
-        0 20px 50px
-        rgba(0,0,0,0.55),
-        0 0 35px
-        rgba(41,121,255,0.18);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55), 0 0 35px rgba(41,121,255,0.18);
     }
 
-    .flag {
-      text-align: center;
-      font-size: 30px;
-      margin-bottom: 5px;
-    }
+    .flag { text-align: center; font-size: 30px; margin-bottom: 5px; }
 
     .logo {
-      text-align: center;
-
-      font-size: 32px;
-      font-weight: 800;
-
-      background:
-        linear-gradient(
-          90deg,
-          #ff1493,
-          #2979ff,
-          #050505
-        );
-
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-
-      background-clip: text;
-
-      margin-bottom: 6px;
+      text-align: center; font-size: 32px; font-weight: 800; margin-bottom: 6px;
+      background: linear-gradient(90deg, #ff1493, #2979ff, #050505);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
     }
 
-    .subtitle {
-      text-align: center;
-
-      color: #333;
-
-      font-size: 16px;
-
-      margin-bottom: 22px;
-    }
+    .subtitle { text-align: center; color: #333; font-size: 16px; margin-bottom: 22px; }
 
     .line {
-      width: 90px;
-
-      height: 5px;
-
-      margin: 0 auto 22px;
-
-      border-radius: 10px;
-
-      background:
-        linear-gradient(
-          to right,
-          #ff1493 0%,
-          #ff1493 33%,
-          #2979ff 33%,
-          #2979ff 66%,
-          #050505 66%,
-          #050505 100%
-        );
-
-      border: none;
-
-      box-shadow:
-        0 2px 8px
-        rgba(41,121,255,0.25);
+      width: 90px; height: 5px; margin: 0 auto 22px; border-radius: 10px;
+      background: linear-gradient(to right, #ff1493 0%, #ff1493 33%, #2979ff 33%, #2979ff 66%, #050505 66%, #050505 100%);
+      box-shadow: 0 2px 8px rgba(41,121,255,0.25);
     }
 
-    label {
-      display: block;
-
-      margin-top: 15px;
-      margin-bottom: 7px;
-
-      font-size: 15px;
-
-      font-weight: bold;
-
-      color: #111827;
+    #message {
+      display: none; margin-bottom: 14px; padding: 13px; border-radius: 12px;
+      text-align: center; font-size: 14px; line-height: 1.5;
     }
+
+    label { display: block; margin: 15px 0 7px; font-size: 15px; font-weight: bold; color: #111827; }
 
     input {
-      width: 100%;
-
-      padding: 14px 15px;
-
-      border: 2px solid #d8dce8;
-
-      border-radius: 12px;
-
-      font-size: 16px;
-
-      outline: none;
-
-      background: #ffffff;
-
-      color: #111111;
-
-      transition: 0.2s;
+      width: 100%; padding: 14px 15px; border: 2px solid #d8dce8; border-radius: 12px;
+      font-size: 16px; outline: none; background: #fff; color: #111; transition: 0.2s;
     }
 
     input:focus {
       border-color: #2979ff;
+      box-shadow: 0 0 0 3px rgba(41,121,255,0.12), 0 0 12px rgba(255,20,147,0.10);
+    }
 
-      background: white;
-
-      box-shadow:
-        0 0 0 3px
-        rgba(41,121,255,0.12),
-        0 0 12px
-        rgba(255,20,147,0.10);
+    .main-button, .secondary-button, .back-mode {
+      display: block; width: 100%; margin-top: 12px; border-radius: 13px;
+      font-size: 16px; font-weight: bold; text-align: center; cursor: pointer; transition: 0.2s;
     }
 
     .main-button {
-      width: 100%;
-
-      margin-top: 24px;
-
-      padding: 15px;
-
-      border: none;
-
-      border-radius: 13px;
-
-      background:
-        linear-gradient(
-          135deg,
-          #ff1493,
-          #2979ff,
-          #050505
-        );
-
-      color: white;
-
-      font-size: 17px;
-
-      font-weight: bold;
-
-      cursor: pointer;
-
-      box-shadow:
-        0 8px 20px
-        rgba(0,0,0,0.30);
-
-      transition: 0.2s;
+      margin-top: 18px; padding: 15px; border: none; color: #fff;
+      background: linear-gradient(135deg, #ff1493, #2979ff, #050505);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.30);
     }
 
-    .main-button:disabled {
-      background: #777;
-
-      cursor: not-allowed;
-
-      box-shadow: none;
-    }
+    .main-button:disabled { background: #777; cursor: not-allowed; box-shadow: none; }
 
     .secondary-button {
-      width: 100%;
-
-      margin-top: 12px;
-
-      padding: 13px;
-
-      border: 2px solid #2979ff;
-
-      border-radius: 13px;
-
-      background: white;
-
-      color: #1757b8;
-
-      font-size: 15px;
-
-      font-weight: bold;
-
-      cursor: pointer;
-
-      transition: 0.2s;
+      padding: 13px; border: 2px solid #2979ff; background: #fff; color: #1757b8; font-size: 15px;
     }
 
-    .secondary-button:hover {
-      border-color: #ff1493;
-
-      color: #ff1493;
-    }
-
-    .secondary-button:active,
-    .main-button:active,
-    .offline-button:active,
-    .back-mode:active {
-      transform: scale(0.98);
-    }
-
-    .offline-button {
-
-      width: 100%;
-
-      margin-top: 12px;
-
-      padding: 14px;
-
-      border: none;
-
-      border-radius: 13px;
-
-      background:
-        linear-gradient(
-          135deg,
-          #050505,
-          #2979ff,
-          #ff1493
-        );
-
-      color: white;
-
-      font-size: 16px;
-
-      font-weight: bold;
-
-      cursor: pointer;
-
-      box-shadow:
-        0 8px 20px
-        rgba(0,0,0,0.28);
-    }
-
-    .offline-small {
-
-      display: block;
-
-      margin-top: 5px;
-
-      font-size: 11px;
-
-      font-weight: normal;
-
-      opacity: .9;
-    }
-
-    #message {
-      display: none;
-
-      margin-top: 16px;
-
-      padding: 13px;
-
-      border-radius: 12px;
-
-      text-align: center;
-
-      font-size: 14px;
-
-      line-height: 1.5;
-    }
-
-    .footer {
-      text-align: center;
-
-      margin-top: 22px;
-
-      color: #555;
-
-      font-size: 13px;
-    }
-
-    .india {
-      color: #2979ff;
-
-      font-weight: bold;
-    }
-
-    .account-section {
-      display: none;
-
-      margin-top: 20px;
-
-      padding-top: 20px;
-
-      border-top: 1px solid #dfe3ec;
-    }
-
-    .account-section h3 {
-      margin: 0 0 6px;
-
-      color: #111827;
-
-      font-size: 18px;
-    }
-
-    .account-section p {
-      margin: 0 0 14px;
-
-      color: #777;
-
-      font-size: 13px;
-
-      line-height: 1.5;
-    }
-
-    .saved-account {
-      width: 100%;
-
-      display: flex;
-
-      align-items: center;
-
-      gap: 12px;
-
-      padding: 12px;
-
-      margin-bottom: 10px;
-
-      border: 1px solid #d9dfea;
-
-      border-radius: 14px;
-
-      background:
-        linear-gradient(
-          135deg,
-          #ffffff,
-          #f5f7ff
-        );
-
-      cursor: pointer;
-
-      text-align: left;
-    }
-
-    .saved-account:active {
-      transform: scale(0.98);
-    }
-
-    .account-icon {
-      width: 44px;
-
-      height: 44px;
-
-      border-radius: 50%;
-
-      background:
-        linear-gradient(
-          135deg,
-          #ff1493,
-          #2979ff
-        );
-
-      color: white;
-
-      display: flex;
-
-      align-items: center;
-
-      justify-content: center;
-
-      font-size: 22px;
-
-      flex-shrink: 0;
-
-      box-shadow:
-        0 5px 12px
-        rgba(41,121,255,0.25);
-    }
-
-    .account-info {
-      flex: 1;
-
-      min-width: 0;
-    }
-
-    .account-name {
-      font-size: 15px;
-
-      font-weight: bold;
-
-      color: #111827;
-
-      white-space: nowrap;
-
-      overflow: hidden;
-
-      text-overflow: ellipsis;
-    }
-
-    .account-email {
-      margin-top: 3px;
-
-      font-size: 12px;
-
-      color: #777;
-
-      white-space: nowrap;
-
-      overflow: hidden;
-
-      text-overflow: ellipsis;
-    }
-
-    .switch-arrow {
-      font-size: 20px;
-
-      color: #2979ff;
-    }
-
-    .mode-title {
-      text-align: center;
-
-      font-size: 18px;
-
-      font-weight: bold;
-
-      color: #111827;
-
-      margin-bottom: 5px;
-    }
-
-    .mode-description {
-      text-align: center;
-
-      color: #777;
-
-      font-size: 13px;
-
-      line-height: 1.5;
-
-      margin-bottom: 18px;
-    }
+    .secondary-button:hover { border-color: #ff1493; color: #ff1493; }
 
     .back-mode {
-      width: 100%;
-
-      margin-top: 12px;
-
-      padding: 11px;
-
-      border: none;
-
-      background:
-        linear-gradient(
-          90deg,
-          #f2f4f8,
-          #eef3ff
-        );
-
-      color: #333;
-
-      border-radius: 11px;
-
-      font-size: 14px;
-
-      font-weight: bold;
-
-      cursor: pointer;
+      padding: 11px; border: none; font-size: 14px; color: #333;
+      background: linear-gradient(90deg, #f2f4f8, #eef3ff);
     }
 
+    .main-button:active, .secondary-button:active, .back-mode:active { transform: scale(0.98); }
+
+    .mode-title { text-align: center; font-size: 18px; font-weight: bold; color: #111827; margin-bottom: 5px; }
+
+    .mode-description { text-align: center; color: #777; font-size: 13px; line-height: 1.5; margin-bottom: 18px; }
+
+    .hint { text-align: center; color: #666; font-size: 13px; line-height: 1.5; margin: 10px 0; }
+
+    .qr-box {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      padding: 18px; border-radius: 18px; background: #fff; border: 2px solid #d8dce8;
+    }
+
+    #qrCanvas { width: 240px; max-width: 100%; height: auto; }
+
+    .qr-timer { font-size: 14px; font-weight: bold; color: #1757b8; }
+
+    .footer { text-align: center; margin-top: 22px; color: #555; font-size: 13px; }
+    .india { color: #2979ff; font-weight: bold; }
+    .hidden { display: none !important; }
+
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
-
 </head>
-
 
 <body>
 
-
 <div class="box">
 
-  <div class="flag">
-    🇮🇳
-  </div>
-
-  <div class="logo">
-     NEXORA 
-  </div>
-
-  <div
-    class="subtitle"
-    id="subtitle"
-  >
-    तुमचे Account तयार करा
-  </div>
-
+  <div class="flag">🇮🇳</div>
+  <div class="logo">NEXORA</div>
+  <div class="subtitle" id="subtitle">Login किंवा नवीन Account</div>
   <div class="line"></div>
 
+  <div id="message"></div>
+
+  <!-- MENU -->
+  <div id="menuSection">
+    <button type="button" class="main-button" onclick="startQrLogin()">📱 Generate QR Code</button>
+    <div class="hint">दुसऱ्या phone वर NEXORA मध्ये login असेल, तर त्यावरून QR scan करा. Password लागणार नाही.</div>
+    <button type="button" class="secondary-button" onclick="showLoginMode()">🔐 Password ने Login</button>
+    <button type="button" class="secondary-button" onclick="showCreateMode()">➕ नवीन Account तयार करा</button>
+  </div>
+
+  <!-- QR LOGIN -->
+  <div id="qrSection" class="hidden">
+    <div class="mode-description">NEXORA मध्ये login असलेल्या phone ने हा QR scan करा आणि Approve Login दाबा.</div>
+    <div class="qr-box">
+      <canvas id="qrCanvas" width="240" height="240"></canvas>
+      <div class="qr-timer" id="qrTimer"></div>
+    </div>
+    <div class="hint" id="qrStatus"></div>
+    <button type="button" class="secondary-button" onclick="startQrLogin()">🔄 नवीन QR बनवा</button>
+    <button type="button" class="back-mode" onclick="backToMenu()">← मागे जा</button>
+  </div>
 
   <!-- CREATE ACCOUNT -->
+  <div id="createSection" class="hidden">
+    <label for="username">Username</label>
+    <input type="text" id="username" placeholder="तुमचे नाव टाका" maxlength="128" autocomplete="username">
 
-  <div id="createSection">
+    <label for="email">Email</label>
+    <input type="email" id="email" placeholder="example@gmail.com" autocomplete="email">
 
-    <label for="username">
-      Username
-    </label>
+    <label for="password">Password</label>
+    <input type="password" id="password" placeholder="किमान 8 characters" autocomplete="new-password">
 
-    <input
-      type="text"
-      id="username"
-      placeholder="तुमचे नाव टाका"
-      maxlength="128"
-      autocomplete="username"
-    >
-
-
-    <label for="email">
-      Email
-    </label>
-
-    <input
-      type="email"
-      id="email"
-      placeholder="example@gmail.com"
-      autocomplete="email"
-    >
-
-
-    <label for="password">
-      Password
-    </label>
-
-    <input
-      type="password"
-      id="password"
-      placeholder="किमान 8 characters"
-      autocomplete="new-password"
-    >
-
-
-    <button
-      type="button"
-      class="main-button"
-      id="createButton"
-      onclick="createAccount()"
-    >
-      Create Account
-    </button>
-
-
-    <button
-      type="button"
-      class="secondary-button"
-      onclick="showLoginMode()"
-    >
-      🔐 Existing Account Login
-    </button>
-
-
-    <div id="message"></div>
-
+    <button type="button" class="main-button" id="createButton" onclick="createAccount()">Create Account</button>
+    <button type="button" class="back-mode" onclick="backToMenu()">← मागे जा</button>
   </div>
 
+  <!-- PASSWORD LOGIN -->
+  <div id="loginSection" class="hidden">
+    <div class="mode-title">🔐 Password ने Login करा</div>
+    <div class="mode-description">तुमचा Email आणि Password टाका.</div>
 
-  <!-- LOGIN -->
+    <label for="loginEmail">Email</label>
+    <input type="email" id="loginEmail" placeholder="example@gmail.com" autocomplete="email">
 
-  <div
-    id="loginSection"
-    style="display:none;"
-  >
+    <label for="loginPassword">Password</label>
+    <input type="password" id="loginPassword" placeholder="तुमचा Password" autocomplete="current-password">
 
-    <div class="mode-title">
-      🔐 Account मध्ये Login करा
-    </div>
-
-    <div class="mode-description">
-      तुमचे आधीचे Email आणि Password टाकून
-      तुमचे जुने Account पुन्हा सुरू करा.
-    </div>
-
-
-    <label for="loginEmail">
-      Email
-    </label>
-
-    <input
-      type="email"
-      id="loginEmail"
-      placeholder="example@gmail.com"
-      autocomplete="email"
-    >
-
-
-    <label for="loginPassword">
-      Password
-    </label>
-
-    <input
-      type="password"
-      id="loginPassword"
-      placeholder="तुमचा Password"
-      autocomplete="current-password"
-    >
-
-
-    <button
-      type="button"
-      class="main-button"
-      id="loginButton"
-      onclick="loginAccount()"
-    >
-      Login
-    </button>
-
-
-    <button
-      type="button"
-      class="back-mode"
-      onclick="showCreateMode()"
-    >
-      ← नवीन Account तयार करा
-    </button>
-
+    <button type="button" class="main-button" id="loginButton" onclick="loginAccount()">Login</button>
+    <button type="button" class="back-mode" onclick="backToMenu()">← मागे जा</button>
   </div>
 
-
-  <!-- SAVED ACCOUNTS -->
-
-  <div
-    class="account-section"
-    id="accountSection"
-  >
-
-    <h3>
-      👥 Accounts
-    </h3>
-
-    <p>
-      या device वर वापरलेली accounts निवडा
-      किंवा नवीन account add करा.
-    </p>
-
-    <div id="savedAccounts"></div>
-
-
-    <button
-      type="button"
-      class="secondary-button"
-      onclick="showCreateMode()"
-    >
-      ➕ Add another account
-    </button>
-
-
-    <button
-      type="button"
-      class="offline-button"
-      onclick="openOfflineStudy()"
-    >
-
-      📥 Offline Study
-
-      <span class="offline-small">
-        Internet शिवाय Study करा
-      </span>
-
-    </button>
-
-  </div>
-
-
-  <div class="footer">
-
-    🇮🇳
-
-    <span class="india">
-      NEXORA 
-    </span>
-
-    • शिक्षणासाठी तुमचा डिजिटल साथी
-
-  </div>
+  <div class="footer"><span class="india">🇮🇳 NEXORA</span> • शिक्षणासाठी तुमचा डिजिटल साथी</div>
 
 </div>
 
-
-<!-- SUPABASE -->
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 
 <script>
-
-/* =========================
-   SUPABASE
-========================= */
-
-const supabaseClient =
-  supabase.createClient(
-
+  const supabaseClient = supabase.createClient(
     "https://eqglttfffhvoyvrclzse.supabase.co",
-
     "sb_publishable_rR4xxl0dW5DJrhhjqiFHLw_uJ-HakAb",
+    { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+  );
 
-    {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true
+  const SECTIONS = ["menuSection", "qrSection", "createSection", "loginSection"];
+  let genId = 0;          // प्रत्येक नवीन QR ला नवा क्रमांक; जुने polling यामुळे आपोआप थांबते
+  let qrRequest = null;   // { requestId, secret, expiresAt }
+  let pollTimer = null;
+  let countdownTimer = null;
+
+  /* ---------- View और message helpers ---------- */
+
+  function showView(id, subtitleText) {
+    SECTIONS.forEach(s => document.getElementById(s).classList.toggle("hidden", s !== id));
+    document.getElementById("subtitle").innerText = subtitleText;
+    clearMessage();
+  }
+
+  function backToMenu() {
+    stopQrPolling();
+    showView("menuSection", "Login किंवा नवीन Account");
+  }
+
+  function showCreateMode() {
+    showView("createSection", "तुमचे Account तयार करा");
+  }
+
+  function showLoginMode(emailValue = "") {
+    showView("loginSection", "तुमच्या Account मध्ये प्रवेश करा");
+    document.getElementById("loginEmail").value = emailValue;
+    document.getElementById("loginPassword").value = "";
+    document.getElementById("loginEmail").focus();
+  }
+
+  function showMessage(text, success) {
+    const m = document.getElementById("message");
+    m.innerText = text;
+    m.style.display = "block";
+    m.style.background = success ? "#e8f5e9" : "#ffebee";
+    m.style.color = success ? "#2e7d32" : "#c62828";
+    m.style.border = success ? "1px solid #a5d6a7" : "1px solid #ef9a9a";
+  }
+
+  function clearMessage() {
+    const m = document.getElementById("message");
+    m.innerText = "";
+    m.style.display = "none";
+  }
+
+  function setQrStatus(text) {
+    document.getElementById("qrStatus").innerText = text;
+  }
+
+  // जुने आणि नवीन, दोन्ही localStorage keys लिहितो, म्हणजे home.html कोणताही वापरत असला तरी चालेल
+  function saveLocalInfo(username, email, userId) {
+    ["gyansetu_", "nexora_"].forEach(prefix => {
+      localStorage.setItem(prefix + "username", username);
+      localStorage.setItem(prefix + "email", email);
+      localStorage.setItem(prefix + "user_id", userId);
+    });
+  }
+
+  /* ---------- Session check ---------- */
+
+  async function checkAlreadyLoggedIn() {
+    try {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session && session.user) {
+        const u = session.user;
+        const username = u.user_metadata?.username || localStorage.getItem("nexora_username") || "Learner";
+        saveLocalInfo(username, u.email || "", u.id);
+        window.location.replace("home.html");
       }
+    } catch (error) {
+      console.error("SESSION CHECK ERROR:", error);
     }
-
-  );
-
-
-/* =========================
-   ELEMENTS
-========================= */
-
-const createSection =
-  document.getElementById(
-    "createSection"
-  );
-
-const loginSection =
-  document.getElementById(
-    "loginSection"
-  );
-
-const accountSection =
-  document.getElementById(
-    "accountSection"
-  );
-
-const subtitle =
-  document.getElementById(
-    "subtitle"
-  );
-
-
-/* =========================
-   OFFLINE STUDY
-========================= */
-
-function openOfflineStudy() {
-
-  window.location.href =
-    "offline-study.html";
-
-}
-
-
-/* =========================
-   SAVED ACCOUNTS
-========================= */
-
-function getSavedAccounts() {
-
-  try {
-
-    return JSON.parse(
-      localStorage.getItem(
-        "gyansetu_saved_accounts"
-      )
-    ) || [];
-
   }
 
-  catch(error) {
+  checkAlreadyLoggedIn();
 
-    return [];
+  /* ---------- QR login (नवीन device वर) ---------- */
 
+  function stopQrPolling() {
+    genId++;
+    clearTimeout(pollTimer);
+    clearInterval(countdownTimer);
   }
 
-}
+  async function startQrLogin() {
+    stopQrPolling();
+    const myGen = genId;
+    showView("qrSection", "QR Code ने Login करा");
+    document.getElementById("qrTimer").innerText = "";
+    setQrStatus("QR बनवत आहे...");
 
-
-function saveAccountLocally(
-  username,
-  email
-) {
-
-  try {
-
-    let accounts =
-      getSavedAccounts();
-
-    email =
-      email.trim().toLowerCase();
-
-    const exists =
-      accounts.some(
-        function(account) {
-
-          return (
-            account.email === email
-          );
-
-        }
-      );
-
-    if (!exists) {
-
-      accounts.push({
-
-        username:
-          username,
-
-        email:
-          email
-
-      });
-
-    }
-
-    localStorage.setItem(
-
-      "gyansetu_saved_accounts",
-
-      JSON.stringify(accounts)
-
-    );
-
-  }
-
-  catch(error) {
-
-    console.error(
-      "LOCAL ACCOUNT ERROR:",
-      error
-    );
-
-  }
-
-}
-
-
-/* =========================
-   ESCAPE HTML
-========================= */
-
-function escapeHTML(text) {
-
-  const div =
-    document.createElement(
-      "div"
-    );
-
-  div.textContent =
-    text || "";
-
-  return div.innerHTML;
-
-}
-
-
-/* =========================
-   CHECK SESSION
-   IMPORTANT
-========================= */
-
-async function checkAlreadyLoggedIn() {
-
-  try {
-
-    const {
-      data: {
-        session
-      }
-    } =
-      await supabaseClient.auth.getSession();
-
-
-    /*
-       जर User आधीच Login असेल
-       तर Username page दाखवायचा नाही.
-       थेट Home page वर पाठवायचे.
-    */
-
-    if (session && session.user) {
-
-      const user =
-        session.user;
-
-
-      const username =
-        user.user_metadata?.username
-        ||
-        localStorage.getItem(
-          "nexora_username"
-        )
-        ||
-        "Learner";
-
-
-      const email =
-        user.email || "";
-
-
-      localStorage.setItem(
-        "nexora_username",
-        username
-      );
-
-
-      localStorage.setItem(
-        "nexora_email",
-        email
-      );
-
-
-      localStorage.setItem(
-        "nexora_user_id",
-        user.id
-      );
-
-
-      if (email) {
-
-        saveAccountLocally(
-          username,
-          email
-        );
-
-      }
-
-
-      /*
-         ⭐ MAIN FIX ⭐
-         Already logged in =
-         username.html बंद करून
-         थेट home.html
-      */
-
-      window.location.replace(
-        "home.html"
-      );
-
+    const { data, error } = await supabaseClient.functions.invoke("qr-create", { body: {} });
+    if (myGen !== genId) return;
+    if (error || !data || !data.ok) {
+      setQrStatus("QR बनवता आला नाही. पुन्हा प्रयत्न करा.");
       return;
-
     }
 
-
-    /*
-       Session नाही तरच
-       Create Account page दाखवा.
-    */
-
-    showCreateMode();
-
-  }
-
-  catch(error) {
-
-    console.error(
-      "SESSION CHECK ERROR:",
-      error
-    );
-
-    showCreateMode();
-
-  }
-
-}
-
-
-/*
-   Page load झाल्यावर लगेच session check
-*/
-
-checkAlreadyLoggedIn();
-
-
-/* =========================
-   CREATE MODE
-========================= */
-
-function showCreateMode() {
-
-  createSection.style.display =
-    "block";
-
-  loginSection.style.display =
-    "none";
-
-  subtitle.innerText =
-    "तुमचे Account तयार करा";
-
-  clearMessage();
-
-}
-
-
-/* =========================
-   LOGIN MODE
-========================= */
-
-function showLoginMode(
-  emailValue = ""
-) {
-
-  createSection.style.display =
-    "none";
-
-  loginSection.style.display =
-    "block";
-
-  subtitle.innerText =
-    "तुमच्या Account मध्ये प्रवेश करा";
-
-  document.getElementById(
-    "loginEmail"
-  ).value =
-    emailValue;
-
-  document.getElementById(
-    "loginPassword"
-  ).value = "";
-
-  clearMessage();
-
-  document.getElementById(
-    "loginEmail"
-  ).focus();
-
-}
-
-
-/* =========================
-   CREATE ACCOUNT
-========================= */
-
-async function createAccount() {
-
-  const username =
-    document
-      .getElementById("username")
-      .value
-      .trim();
-
-  const email =
-    document
-      .getElementById("email")
-      .value
-      .trim()
-      .toLowerCase();
-
-  const password =
-    document
-      .getElementById("password")
-      .value;
-
-  const button =
-    document.getElementById(
-      "createButton"
-    );
-
-
-  if (username.length < 2) {
-
-    showMessage(
-      "कृपया Username टाका.",
-      false
-    );
-
-    return;
-
-  }
-
-
-  if (
-    !email ||
-    !email.includes("@")
-  ) {
-
-    showMessage(
-      "कृपया योग्य Email टाका.",
-      false
-    );
-
-    return;
-
-  }
-
-
-  if (password.length < 8) {
-
-    showMessage(
-      "Password किमान 8 characters असावा.",
-      false
-    );
-
-    return;
-
-  }
-
-
-  button.disabled =
-    true;
-
-  button.innerText =
-    "Account तयार होत आहे...";
-
-
-  try {
-
-    /*
-       नवीन account तयार करण्यापूर्वी
-       current session logout.
-    */
-
-    await supabaseClient.auth.signOut();
-
-
-    const {
-      data,
-      error
-    } =
-      await supabaseClient.auth.signUp({
-
-        email:
-          email,
-
-        password:
-          password,
-
-        options: {
-
-          data: {
-
-            username:
-              username
-
-          }
-
-        }
-
+    // secret फक्त या device कडे राहतो; QR मध्ये तो जात नाही
+    qrRequest = {
+      requestId: data.request_id,
+      secret: data.secret,
+      expiresAt: new Date(data.expires_at).getTime()
+    };
+
+    // QR मध्ये फक्त request id असलेली link आहे. Password, token किंवा secret नाही.
+    const scanUrl = new URL("qr-scan.html?rid=" + encodeURIComponent(qrRequest.requestId), window.location.href).href;
+    try {
+      QRCode.toCanvas(document.getElementById("qrCanvas"), scanUrl, { width: 240, margin: 2 }, err => {
+        if (err) console.error("QR DRAW ERROR:", err);
       });
-
-
-    if (error) {
-
-      throw error;
-
-    }
-
-
-    if (!data.user) {
-
-      throw new Error(
-        "Account तयार झाले नाही."
-      );
-
-    }
-
-
-    /*
-       Email confirmation ON असल्यास
-       session मिळणार नाही.
-    */
-
-    if (!data.session) {
-
-      saveAccountLocally(
-        username,
-        email
-      );
-
-      showMessage(
-        "Account तयार झाले आहे. Email confirm करून Login करा.",
-        true
-      );
-
-      button.disabled =
-        false;
-
-      button.innerText =
-        "Create Account";
-
+    } catch (e) {
+      setQrStatus("QR library load झाली नाही. Internet तपासा.");
       return;
-
     }
 
+    const tick = () => {
+      const left = Math.ceil((qrRequest.expiresAt - Date.now()) / 1000);
+      document.getElementById("qrTimer").innerText =
+        left > 0 ? left + " सेकंदात expire होईल" : "QR expire होत आहे...";
+      if (left <= 0) clearInterval(countdownTimer);
+    };
+    tick();
+    countdownTimer = setInterval(tick, 1000);
 
-    /* =========================
-       SAVE PROFILE
-    ========================= */
-
-    const {
-      error: profileError
-    } =
-      await supabaseClient
-        .from("Profiles")
-        .insert({
-
-          id:
-            data.user.id,
-
-          username:
-            username
-
-        });
-
-
-    if (profileError) {
-
-      console.error(
-        "PROFILE ERROR:",
-        profileError
-      );
-
-    }
-
-
-    /* =========================
-       SAVE LOCAL INFO
-    ========================= */
-
-    localStorage.setItem(
-      "gyansetu_username",
-      username
-    );
-
-    localStorage.setItem(
-      "gyansetu_email",
-      email
-    );
-
-    localStorage.setItem(
-      "gyansetu_user_id",
-      data.user.id
-    );
-
-
-    saveAccountLocally(
-      username,
-      email
-    );
-
-
-    showMessage(
-      "✅ Account तयार झाले! GyanSetu मध्ये स्वागत आहे.",
-      true
-    );
-
-
-    /*
-       Account तयार झाल्यावर
-       थेट Home page.
-    */
-
-    setTimeout(
-      function() {
-
-        window.location.replace(
-          "home.html"
-        );
-
-      },
-      500
-    );
-
-
+    setQrStatus("हा QR दुसऱ्या phone ने scan करा आणि Approve करा.");
+    pollOnce(myGen);
   }
 
-  catch(error) {
+  async function pollOnce(myGen) {
+    if (myGen !== genId || !qrRequest) return;
 
-    console.error(
-      "SUPABASE ERROR:",
-      error
-    );
-
-
-    let text =
-      error.message
-      ||
-      "Account तयार करता आले नाही.";
-
-
-    const lower =
-      text.toLowerCase();
-
-
-    if (
-
-      lower.includes(
-        "already registered"
-      )
-
-      ||
-
-      lower.includes(
-        "already exists"
-      )
-
-      ||
-
-      lower.includes(
-        "user already registered"
-      )
-
-      ||
-
-      lower.includes(
-        "email already"
-      )
-
-    ) {
-
-      showMessage(
-        "⚠️ हा Email आधीच वापरला आहे. Login करा.",
-        false
-      );
-
-
-      setTimeout(
-        function() {
-
-          showLoginMode(
-            email
-          );
-
-        },
-        800
-      );
-
+    // QR 60 सेकंद + approve नंतर 2 मिनिटे. त्यानंतर polling थांबवा.
+    if (Date.now() > qrRequest.expiresAt + 130000) {
+      setQrStatus("QR expire झाला. नवीन QR बनवा.");
+      return;
     }
 
-    else if (
+    const { data, error } = await supabaseClient.functions.invoke("qr-claim", {
+      body: { request_id: qrRequest.requestId, secret: qrRequest.secret }
+    });
+    if (myGen !== genId) return;
 
-      lower.includes(
-        "invalid email"
-      )
-
-    ) {
-
-      showMessage(
-        "कृपया योग्य Email टाका.",
-        false
-      );
-
+    if (error || !data) {                       // नेटवर्क अडचण असेल तर पुन्हा प्रयत्न
+      pollTimer = setTimeout(() => pollOnce(myGen), 2000);
+      return;
     }
 
-    else if (
-
-      lower.includes(
-        "rate limit"
-      )
-
-      ||
-
-      lower.includes(
-        "too many requests"
-      )
-
-    ) {
-
-      showMessage(
-        "खूप वेळा प्रयत्न झाले आहेत. थोड्या वेळाने पुन्हा प्रयत्न करा.",
-        false
-      );
-
+    switch (data.status) {
+      case "pending":
+        pollTimer = setTimeout(() => pollOnce(myGen), 2000);
+        break;
+      case "approved":
+        await finishQrLogin(data);
+        break;
+      case "rejected":
+        stopQrPolling();
+        setQrStatus("हा login दुसऱ्या device वरून नाकारला गेला.");
+        break;
+      case "expired":
+        stopQrPolling();
+        setQrStatus("QR expire झाला. नवीन QR बनवा.");
+        break;
+      case "used":
+        stopQrPolling();
+        setQrStatus("हा QR आधीच वापरला गेला आहे. नवीन QR बनवा.");
+        break;
+      default:
+        stopQrPolling();
+        setQrStatus("QR अवैध आहे. नवीन QR बनवा.");
     }
-
-    else {
-
-      showMessage(
-        "❌ " + text,
-        false
-      );
-
-    }
-
-
-    button.disabled =
-      false;
-
-    button.innerText =
-      "Create Account";
-
   }
 
-}
+  async function finishQrLogin(data) {
+    stopQrPolling();
+    setQrStatus("Login होत आहे...");
 
-
-/* =========================
-   LOGIN
-========================= */
-
-async function loginAccount() {
-
-  const email =
-    document
-      .getElementById(
-        "loginEmail"
-      )
-      .value
-      .trim()
-      .toLowerCase();
-
-
-  const password =
-    document
-      .getElementById(
-        "loginPassword"
-      )
-      .value;
-
-
-  const button =
-    document.getElementById(
-      "loginButton"
-    );
-
-
-  if (
-    !email ||
-    !email.includes("@")
-  ) {
-
-    showMessage(
-      "कृपया योग्य Email टाका.",
-      false
-    );
-
-    return;
-
-  }
-
-
-  if (!password) {
-
-    showMessage(
-      "कृपया Password टाका.",
-      false
-    );
-
-    return;
-
-  }
-
-
-  button.disabled =
-    true;
-
-  button.innerText =
-    "Login होत आहे...";
-
-
-  try {
-
-    await supabaseClient.auth.signOut();
-
-
-    const {
-      data,
-      error
-    } =
-      await supabaseClient.auth.signInWithPassword({
-
-        email:
-          email,
-
-        password:
-          password
-
-      });
-
-
-    if (error) {
-
-      throw error;
-
+    // Supabase चा अधिकृत session तयार करतो. Session मिळाल्यावरच home.html उघडते.
+    const { data: res, error } = await supabaseClient.auth.verifyOtp({
+      token_hash: data.token_hash,
+      type: data.type || "magiclink"
+    });
+    if (error || !res || !res.session) {
+      setQrStatus("Login अयशस्वी झाले. नवीन QR बनवा.");
+      return;
     }
 
-
-    if (!data.user) {
-
-      throw new Error(
-        "Login करता आले नाही."
-      );
-
+    const user = res.session.user;
+    let username = user.user_metadata?.username || "Learner";
+    try {
+      const { data: profile } = await supabaseClient
+        .from("Profiles").select("username").eq("id", user.id).maybeSingle();
+      if (profile && profile.username) username = profile.username;
+    } catch (e) {
+      console.error("PROFILE FETCH ERROR:", e);
     }
 
+    saveLocalInfo(username, user.email || "", user.id);
+    showMessage("✅ Login successful! Welcome back.", true);
+    setTimeout(() => window.location.replace("home.html"), 400);
+  }
 
-    /* =========================
-       GET USERNAME
-    ========================= */
+  /* ---------- Create account ---------- */
 
-    let username =
-      data.user.user_metadata?.username
-      ||
-      "Learner";
+  async function createAccount() {
+    const username = document.getElementById("username").value.trim();
+    const email = document.getElementById("email").value.trim().toLowerCase();
+    const password = document.getElementById("password").value;
+    const button = document.getElementById("createButton");
 
+    if (username.length < 2) return showMessage("कृपया Username टाका.", false);
+    if (!email || !email.includes("@")) return showMessage("कृपया योग्य Email टाका.", false);
+    if (password.length < 8) return showMessage("Password किमान 8 characters असावा.", false);
+
+    button.disabled = true;
+    button.innerText = "Account तयार होत आहे...";
 
     try {
+      await supabaseClient.auth.signOut();
 
-      const {
-        data: profile
-      } =
-        await supabaseClient
-          .from("Profiles")
-          .select("username")
-          .eq(
-            "id",
-            data.user.id
-          )
-          .maybeSingle();
+      const { data, error } = await supabaseClient.auth.signUp({
+        email: email,
+        password: password,
+        options: { data: { username: username } }
+      });
+      if (error) throw error;
+      if (!data.user) throw new Error("Account तयार झाले नाही.");
 
-
-      if (
-        profile &&
-        profile.username
-      ) {
-
-        username =
-          profile.username;
-
+      // Email confirmation चालू असेल तर session मिळत नाही
+      if (!data.session) {
+        showMessage("Account तयार झाले आहे. Email confirm करून Login करा.", true);
+        button.disabled = false;
+        button.innerText = "Create Account";
+        return;
       }
 
-    }
-
-    catch(profileError) {
-
-      console.error(
-        "PROFILE FETCH ERROR:",
-        profileError
-      );
-
-    }
-
-
-    /* =========================
-       SAVE ACCOUNT
-    ========================= */
-
-    localStorage.setItem(
-      "gyansetu_username",
-      username
-    );
-
-    localStorage.setItem(
-      "gyansetu_email",
-      email
-    );
-
-    localStorage.setItem(
-      "gyansetu_user_id",
-      data.user.id
-    );
-
-
-    saveAccountLocally(
-      username,
-      email
-    );
-
-
-    showMessage(
-      "✅ Login successful! Welcome back.",
-      true
-    );
-
-
-    /*
-       Login झाल्यावर थेट Home.
-    */
-
-    setTimeout(
-      function() {
-
-        window.location.replace(
-          "home.html"
-        );
-
-      },
-      400
-    );
-
-
-  }
-
-  catch(error) {
-
-    console.error(
-      "LOGIN ERROR:",
-      error
-    );
-
-
-    let text =
-      error.message
-      ||
-      "Login करता आले नाही.";
-
-
-    const lower =
-      text.toLowerCase();
-
-
-    if (
-
-      lower.includes(
-        "invalid login credentials"
-      )
-
-      ||
-
-      lower.includes(
-        "invalid credentials"
-      )
-
-    ) {
-
-      text =
-        "Email किंवा Password चुकीचा आहे.";
-
-    }
-
-    else if (
-
-      lower.includes(
-        "email not confirmed"
-      )
-
-    ) {
-
-      text =
-        "तुमचा Email अजून confirm केलेला नाही.";
-
-    }
-
-
-    showMessage(
-      "❌ " + text,
-      false
-    );
-
-
-    button.disabled =
-      false;
-
-    button.innerText =
-      "Login";
-
-  }
-
-}
-
-
-/* =========================
-   MESSAGE
-========================= */
-
-function showMessage(
-  text,
-  success
-) {
-
-  const message =
-    document.getElementById(
-      "message"
-    );
-
-
-  message.innerText =
-    text;
-
-
-  message.style.display =
-    "block";
-
-
-  if (success) {
-
-    message.style.background =
-      "#e8f5e9";
-
-    message.style.color =
-      "#2e7d32";
-
-    message.style.border =
-      "1px solid #a5d6a7";
-
-  }
-
-  else {
-
-    message.style.background =
-      "#ffebee";
-
-    message.style.color =
-      "#c62828";
-
-    message.style.border =
-      "1px solid #ef9a9a";
-
-  }
-
-}
-
-
-/* =========================
-   CLEAR MESSAGE
-========================= */
-
-function clearMessage() {
-
-  const message =
-    document.getElementById(
-      "message"
-    );
-
-
-  message.innerText =
-    "";
-
-  message.style.display =
-    "none";
-
-}
-
-
-/* =========================
-   ENTER KEY
-========================= */
-
-document
-  .getElementById("password")
-  .addEventListener(
-    "keydown",
-    function(event) {
-
-      if (
-        event.key === "Enter"
-      ) {
-
-        createAccount();
-
+      const { error: profileError } = await supabaseClient
+        .from("Profiles").insert({ id: data.user.id, username: username });
+      if (profileError) console.error("PROFILE ERROR:", profileError);
+
+      saveLocalInfo(username, email, data.user.id);
+      showMessage("✅ Account तयार झाले! NEXORA मध्ये स्वागत आहे.", true);
+      setTimeout(() => window.location.replace("home.html"), 500);
+    } catch (error) {
+      console.error("SUPABASE ERROR:", error);
+      const text = error.message || "Account तयार करता आले नाही.";
+      const lower = text.toLowerCase();
+
+      if (lower.includes("already registered") || lower.includes("already exists") || lower.includes("email already")) {
+        showMessage("⚠️ हा Email आधीच वापरला आहे. Login करा.", false);
+        setTimeout(() => showLoginMode(email), 800);
+      } else if (lower.includes("invalid email")) {
+        showMessage("कृपया योग्य Email टाका.", false);
+      } else if (lower.includes("rate limit") || lower.includes("too many requests")) {
+        showMessage("खूप वेळा प्रयत्न झाले आहेत. थोड्या वेळाने पुन्हा प्रयत्न करा.", false);
+      } else {
+        showMessage("❌ " + text, false);
       }
 
+      button.disabled = false;
+      button.innerText = "Create Account";
     }
-  );
+  }
 
+  /* ---------- Password login ---------- */
 
-document
-  .getElementById("loginPassword")
-  .addEventListener(
-    "keydown",
-    function(event) {
+  async function loginAccount() {
+    const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+    const password = document.getElementById("loginPassword").value;
+    const button = document.getElementById("loginButton");
 
-      if (
-        event.key === "Enter"
-      ) {
+    if (!email || !email.includes("@")) return showMessage("कृपया योग्य Email टाका.", false);
+    if (!password) return showMessage("कृपया Password टाका.", false);
 
-        loginAccount();
+    button.disabled = true;
+    button.innerText = "Login होत आहे...";
 
+    try {
+      await supabaseClient.auth.signOut();
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email: email, password: password });
+      if (error) throw error;
+      if (!data.user) throw new Error("Login करता आले नाही.");
+
+      let username = data.user.user_metadata?.username || "Learner";
+      try {
+        const { data: profile } = await supabaseClient
+          .from("Profiles").select("username").eq("id", data.user.id).maybeSingle();
+        if (profile && profile.username) username = profile.username;
+      } catch (e) {
+        console.error("PROFILE FETCH ERROR:", e);
       }
 
-    }
-  );
+      saveLocalInfo(username, email, data.user.id);
+      showMessage("✅ Login successful! Welcome back.", true);
+      setTimeout(() => window.location.replace("home.html"), 400);
+    } catch (error) {
+      console.error("LOGIN ERROR:", error);
+      let text = error.message || "Login करता आले नाही.";
+      const lower = text.toLowerCase();
 
+      if (lower.includes("invalid login credentials") || lower.includes("invalid credentials")) {
+        text = "Email किंवा Password चुकीचा आहे.";
+      } else if (lower.includes("email not confirmed")) {
+        text = "तुमचा Email अजून confirm केलेला नाही.";
+      }
+
+      showMessage("❌ " + text, false);
+      button.disabled = false;
+      button.innerText = "Login";
+    }
+  }
+
+  document.getElementById("password").addEventListener("keydown", e => {
+    if (e.key === "Enter") createAccount();
+  });
+
+  document.getElementById("loginPassword").addEventListener("keydown", e => {
+    if (e.key === "Enter") loginAccount();
+  });
 </script>
 
 </body>
-
 </html>
