@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXORA - QR Login Approve</title>
+  <style>
+    * { box-sizing: border-box; }
+    :focus-visible { outline: 3px solid #2979ff; outline-offset: 2px; }
+
+    body {
+      margin: 0; min-height: 100vh; padding: 20px; font-family: Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, #ff4fa3 0%, transparent 35%),
+        radial-gradient(circle at bottom right, #2979ff 0%, transparent 38%),
+        linear-gradient(145deg, #050505, #101525, #071b38);
+      display: flex; justify-content: center; align-items: center;
+    }
+
+    .box {
+      width: 100%; max-width: 420px; padding: 28px 24px 30px; border-radius: 26px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.98), rgba(246,248,255,0.98));
+      border: 2px solid rgba(255,79,163,0.35);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55), 0 0 35px rgba(41,121,255,0.18);
+    }
+
+    .flag { text-align: center; font-size: 30px; margin-bottom: 5px; }
+
+    .logo {
+      text-align: center; font-size: 32px; font-weight: 800; margin-bottom: 6px;
+      background: linear-gradient(90deg, #ff1493, #2979ff, #050505);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+
+    .subtitle { text-align: center; color: #333; font-size: 16px; margin-bottom: 22px; }
+
+    .line {
+      width: 90px; height: 5px; margin: 0 auto 22px; border-radius: 10px;
+      background: linear-gradient(to right, #ff1493 0%, #ff1493 33%, #2979ff 33%, #2979ff 66%, #050505 66%, #050505 100%);
+      box-shadow: 0 2px 8px rgba(41,121,255,0.25);
+    }
+
+    #message {
+      display: none; margin-bottom: 14px; padding: 13px; border-radius: 12px;
+      text-align: center; font-size: 14px; line-height: 1.5;
+    }
+
+    .main-button, .secondary-button {
+      display: block; width: 100%; margin-top: 12px; padding: 15px; border-radius: 13px;
+      font-size: 16px; font-weight: bold; text-align: center; text-decoration: none;
+      cursor: pointer; transition: 0.2s;
+    }
+
+    .main-button {
+      border: none; color: #fff;
+      background: linear-gradient(135deg, #ff1493, #2979ff, #050505);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.30);
+    }
+
+    .main-button:disabled { background: #777; cursor: not-allowed; box-shadow: none; }
+
+    .secondary-button {
+      padding: 13px; border: 2px solid #2979ff; background: #fff; color: #1757b8; font-size: 15px;
+    }
+
+    .secondary-button:hover { border-color: #ff1493; color: #ff1493; }
+    .main-button:active, .secondary-button:active { transform: scale(0.98); }
+
+    .mode-title { text-align: center; font-size: 18px; font-weight: bold; color: #111827; margin-bottom: 12px; }
+
+    .note { font-size: 13px; color: #666; line-height: 1.5; text-align: center; margin: 10px 0; }
+
+    .device-box {
+      padding: 14px; border-radius: 14px; background: #f5f7ff; border: 1px solid #d9dfea;
+      color: #111827; font-size: 15px; text-align: center;
+    }
+
+    video { width: 100%; border-radius: 16px; background: #000; }
+
+    .footer { text-align: center; margin-top: 22px; color: #555; font-size: 13px; }
+    .india { color: #2979ff; font-weight: bold; }
+    .hidden { display: none !important; }
+
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+
+<body>
+
+<div class="box">
+
+  <div class="flag">🇮🇳</div>
+  <div class="logo">NEXORA</div>
+  <div class="subtitle">QR scan करून दुसरे device Login करा</div>
+  <div class="line"></div>
+
+  <div id="message"></div>
+
+  <!-- आधी login नसेल -->
+  <div id="needLogin" class="hidden">
+    <p class="note">हे करण्यासाठी आधी या phone वर NEXORA मध्ये login करा. नंतर QR पुन्हा scan करा.</p>
+    <a class="main-button" href="username.html">Login पेज उघडा</a>
+  </div>
+
+  <!-- कॅमेरा scanner -->
+  <div id="scanBox" class="hidden">
+    <video id="video" playsinline muted></video>
+    <canvas id="canvas" class="hidden"></canvas>
+    <p class="note">नवीन device वरचा QR कॅमेऱ्यासमोर धरा.</p>
+    <button type="button" class="main-button" onclick="startScan()">📷 Scan QR Code</button>
+  </div>
+
+  <!-- QR सापडल्यावर approve / reject -->
+  <div id="approveBox" class="hidden">
+    <div class="mode-title">हे device login करायचे आहे का?</div>
+    <div class="device-box"><b>Device:</b> <span id="deviceName"></span></div>
+    <p class="note">तुम्ही स्वतः हा प्रयत्न केला नसेल, तर Reject करा. Approve केल्यावर हे device तुमच्या account मध्ये login होईल.</p>
+    <button type="button" id="approveBtn" class="main-button" onclick="decide('approve')">✅ Approve Login</button>
+    <button type="button" id="rejectBtn" class="secondary-button" onclick="decide('reject')">❌ नाकारा</button>
+  </div>
+
+  <div class="footer"><span class="india">🇮🇳 NEXORA</span> • शिक्षणासाठी तुमचा डिजिटल साथी</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+
+<script>
+  const supabaseClient = supabase.createClient(
+    "https://eqglttfffhvoyvrclzse.supabase.co",
+    "sb_publishable_rR4xxl0dW5DJrhhjqiFHLw_uJ-HakAb",
+    { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+  );
+
+  const video = document.getElementById("video");
+  const canvas = document.getElementById("canvas");
+  let stream = null;
+  let scanning = false;
+  let currentRid = null;
+  let lastWarning = 0;
+
+  function show(id) {
+    ["needLogin", "scanBox", "approveBox"].forEach(x =>
+      document.getElementById(x).classList.toggle("hidden", x !== id));
+  }
+
+  function showMessage(text, type) {
+    const colors = {
+      ok: ["#e8f5e9", "#2e7d32", "#a5d6a7"],
+      err: ["#ffebee", "#c62828", "#ef9a9a"],
+      info: ["#e8f0ff", "#1757b8", "#b9cdf5"]
+    }[type];
+    const m = document.getElementById("message");
+    m.innerText = text;
+    m.style.background = colors[0];
+    m.style.color = colors[1];
+    m.style.border = "1px solid " + colors[2];
+    m.style.display = "block";
+  }
+
+  function isUuid(v) {
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v || "");
+  }
+
+  // QR मधून request id काढतो. दुसऱ्या website चा QR स्वीकारत नाही.
+  function extractRid(text) {
+    try {
+      const url = new URL(text);
+      if (url.origin !== window.location.origin) return null;
+      const rid = url.searchParams.get("rid");
+      return isUuid(rid) ? rid : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Device माहिती सोपी करून दाखवतो, जेणेकरून फसवा login ओळखता येईल
+  function deviceLabel(ua) {
+    const os = /Android/i.test(ua) ? "Android"
+      : /iPhone|iPad/i.test(ua) ? "iPhone/iPad"
+      : /Windows/i.test(ua) ? "Windows"
+      : /Mac OS/i.test(ua) ? "Mac"
+      : /Linux/i.test(ua) ? "Linux" : "Unknown OS";
+    const browser = /Edg/i.test(ua) ? "Edge"
+      : /Chrome/i.test(ua) ? "Chrome"
+      : /Firefox/i.test(ua) ? "Firefox"
+      : /Safari/i.test(ua) ? "Safari" : "Browser";
+    return browser + " • " + os;
+  }
+
+  async function init() {
+    try {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session) { show("needLogin"); return; }
+      const rid = new URL(window.location.href).searchParams.get("rid");
+      if (isUuid(rid)) loadRequest(rid);   // phone camera ने थेट link उघडली तरी चालते
+      else show("scanBox");
+    } catch (e) {
+      show("needLogin");
+    }
+  }
+
+  init();
+
+  async function startScan() {
+    if (scanning) return;
+    if (typeof jsQR === "undefined") {
+      showMessage("QR scanner load झाला नाही. Internet तपासा.", "err");
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showMessage("हे browser camera support करत नाही. Site HTTPS वर उघडा.", "err");
+      return;
+    }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" },
+        audio: false
+      });
+    } catch (e) {
+      showMessage("Camera ची परवानगी द्या.", "err");
+      return;
+    }
+    video.srcObject = stream;
+    await video.play();
+    scanning = true;
+    showMessage("QR शोधत आहे...", "info");
+    requestAnimationFrame(scanFrame);
+  }
+
+  function stopScan() {
+    scanning = false;
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = null;
+    video.srcObject = null;
+  }
+
+  function scanFrame() {
+    if (!scanning) return;
+    if (video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth > 0) {
+      const scale = Math.min(1, 640 / video.videoWidth);
+      canvas.width = Math.round(video.videoWidth * scale);
+      canvas.height = Math.round(video.videoHeight * scale);
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const code = jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" });
+
+      if (code && code.data) {
+        const rid = extractRid(code.data);
+        if (rid) {
+          stopScan();
+          loadRequest(rid);
+          return;
+        }
+        if (Date.now() - lastWarning > 3000) {
+          lastWarning = Date.now();
+          showMessage("हा NEXORA login QR नाही. योग्य QR दाखवा.", "err");
+        }
+      }
+    }
+    requestAnimationFrame(scanFrame);
+  }
+
+  async function loadRequest(rid) {
+    currentRid = rid;
+    show(null);
+    showMessage("QR तपासत आहे...", "info");
+
+    const { data, error } = await supabaseClient.functions.invoke("qr-approve", {
+      body: { request_id: rid, action: "info" }
+    });
+    if (error || !data) {
+      showMessage("QR तपासता आला नाही. तुम्ही login आहात ना ते तपासा.", "err");
+      show("scanBox");
+      return;
+    }
+    if (!data.ok) {
+      showMessage(data.message, "err");
+      show("scanBox");
+      return;
+    }
+
+    document.getElementById("deviceName").innerText = deviceLabel(data.device_info || "");
+    setButtonsDisabled(false);
+    show("approveBox");
+    showMessage("QR सापडला. Device तपासून निर्णय घ्या.", "info");
+  }
+
+  function setButtonsDisabled(flag) {
+    document.getElementById("approveBtn").disabled = flag;
+    document.getElementById("rejectBtn").disabled = flag;
+  }
+
+  async function decide(action) {
+    setButtonsDisabled(true);
+
+    const { data, error } = await supabaseClient.functions.invoke("qr-approve", {
+      body: { request_id: currentRid, action: action }
+    });
+    if (error || !data) {
+      showMessage("कृती पूर्ण झाली नाही. पुन्हा प्रयत्न करा.", "err");
+      setButtonsDisabled(false);
+      return;
+    }
+    if (!data.ok) {
+      showMessage(data.message, "err");
+      show("scanBox");
+      return;
+    }
+
+    show(null);
+    showMessage(data.message, "ok");
+  }
+</script>
+
+</body>
+</html>
